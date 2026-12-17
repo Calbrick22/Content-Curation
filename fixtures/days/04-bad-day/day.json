@@ -74,7 +74,8 @@
           "lines": [
             "grey sky",
             "raindrops"
-          ]
+          ],
+          "photo": "rain-window"
         }
       ],
       "tags": [
@@ -93,7 +94,8 @@
           "title": "EMAIL INBOX ON LAPTOP",
           "lines": [
             "214 unread"
-          ]
+          ],
+          "photo": "inbox"
         }
       ],
       "tags": [
@@ -113,7 +115,8 @@
           "lines": [
             "build failed",
             "red cross"
-          ]
+          ],
+          "photo": "broken-build"
         }
       ],
       "tags": [
@@ -132,7 +135,8 @@
           "title": "PIGEON ON A BENCH",
           "lines": [
             "park bench"
-          ]
+          ],
+          "photo": "pigeon"
         }
       ],
       "tags": [
@@ -151,7 +155,8 @@
           "lines": [
             "street corner",
             "red light"
-          ]
+          ],
+          "photo": "traffic-lights"
         }
       ],
       "tags": [
@@ -170,7 +175,8 @@
           "lines": [
             "sofa",
             "blanket"
-          ]
+          ],
+          "photo": "tea-mug"
         }
       ],
       "tags": [
@@ -189,7 +195,8 @@
           "title": "RUNNING SHOES BY DOOR",
           "lines": [
             "laces"
-          ]
+          ],
+          "photo": "running-shoes"
         },
         {
           "seconds": 2.5,
@@ -197,7 +204,8 @@
           "title": "PARK PATH",
           "lines": [
             "evening run"
-          ]
+          ],
+          "photo": "park-path"
         }
       ],
       "tags": [

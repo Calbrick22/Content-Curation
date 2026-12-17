@@ -2,6 +2,53 @@
 
 Choices made while building Daily Cut, with the reason for each. Newest phase at the top.
 
+## On-device matching (after Phase 2)
+
+Asked for: a draft that runs on the phone for the most part, to see how capable it is before deciding on any external calls. External calls to hosted open-source models, and face flagging, are left for later.
+
+### What runs where
+- **"Build my draft" is now on-device by default.** Each clip's frames (the same ones Phase 2 samples) and each sentence of the transcript are turned into vectors by an image-text embedding model, in a web worker. How well a clip fits a sentence is the best similarity over its frames. No frame, clip or transcript leaves the phone; the only network traffic is the one-off model download from Hugging Face.
+- **The planner** (`src/ai/local/local-planner.ts`) cuts the voiceover into one stretch per sentence (split in the pause between sentences), cuts long stretches into 1.5–3.5 s shots on gaps between words, and gives each shot the clip that fits best, taking footage around the frame that fits best. Unseen footage is preferred: a clip whose unseen footage has run out loses 0.25 of its score. The plan then goes through the same repair step as a Claude plan, and falls back to clips in order if it can't be repaired.
+- **Unsure sentences** (no clip has at least 35% of the match, or the top two are within 10 points) borrow from the sentences either side, and the draft card lists them under "No clear match… Check these first". That list is also where external help would go later.
+- Clip embeddings are cached on the phone (IndexedDB `daily-cut-on-device`) by file content and model, so a rebuild only embeds new clips. The model itself is cached by the browser.
+- **Claude is still there**, as "Use Claude instead (paid)", shown only when the server has a key. Nothing in the Phase 2 routes changed.
+
+### Model
+- **CLIP ViT-B/32** (`Xenova/clip-vit-base-patch32`, MIT licence), 8-bit weights: 153 MB download (89 MB image half, 64 MB text half).
+- Tried: **SigLIP base** (`Xenova/siglip-base-patch16-224`, Apache 2.0, 205 MB). It scored 60% against CLIP's 52–55%, which is 2–3 sentences out of 42 and within the run-to-run noise of setting changes. It is 2x slower per frame and 50 MB bigger, so CLIP is the default. Switching is one line (`LOCAL_MATCH_MODEL` in `src/ai/config.ts`).
+- Ruled out: **MobileCLIP** (smallest, 55 MB) because Apple's model licence is research-only, which wouldn't suit an account that might earn money. **SigLIP 2** because its text half alone is 283 MB.
+- WebGPU is used where the browser has it, WASM otherwise.
+
+### Test footage
+- The Phase 2 fixture clips are cards with the scene's label written on them. Image-text models read text, so they flatter this approach: CLIP scores 71% on cards.
+- So each fixture scene now also has a real photo (`fixtures/days/photos.json`): 34 from Wikimedia Commons and 4 from Open Images, all Creative Commons or public domain, picked by eye to match the scene. `bun run fixtures -- --footage photos` downloads them (not committed) and turns each into a slow pan, 540×960. A few are stand-ins where no matching photo was found: a generic monitor for "tests passing", a person on a climbing wall for "hangboard", driving from inside a car for "L plates".
+- These are still not your footage: they're tidy, well-lit photos, mostly not first-person, and screens (code, test output, emails) are generic monitors. Real clips could score better (clear subjects) or worse (shaky, dark, close-ups).
+
+### Scores (real photos, 6 days, 42 sentences)
+
+| Planner | Validity | Right clip | Pacing | Variety |
+|---|---|---|---|---|
+| Simple (clips in order) | 100% | 31% | 100% | 96% |
+| **On-device, CLIP B/32 (default)** | 100% | **52%** | 100% | 63% |
+| On-device, SigLIP base | 100% | 60% | 100% | 60% |
+| On-device, CLIP, on label cards (flattered) | 100% | 71% | 100% | 68% |
+| Hand-picked check (labels) | 100% | 100% | 75% | 61% |
+
+- Target was 80%. On-device matching roughly closes half the gap between the simple draft and perfect.
+- **Where it fails:** abstract sentences ("today was rough", "everyone loved the revenue chart"), screens that all look alike (writing code vs failing tests vs passing tests), and colour words pulling the wrong way ("the deploy went green" picked the climbing wall, which is covered in green holds). It does well on concrete things you can see: coffee, pasta, a climbing wall, a train window, a desk.
+- **Settings tried** (none kept that didn't help): borrowing from neighbouring sentences for every sentence (−2 sentences on both models, so now only for unsure ones); also scoring clip-to-sentence (dual softmax, −2 to −4); prefixing sentences with "a photo of" (no change); a reuse penalty of 0.1 or 0.5 (trades right clips for variety). With only 42 sentences, differences of 1–3 are noise, so settings weren't tuned further.
+- Variety is lower than the simple draft's because the planner reuses a clip that fits well rather than show one that doesn't.
+
+### Speed (measured on the server, not a phone)
+- Bun on server CPU: model load 0.5–1.6 s, 19 ms per frame (CLIP), 2–4 ms per sentence.
+- Headless Chromium as an iPhone 15 (WASM, server CPU, fast network): first draft for 8 clips in 9.9 s including the model download; a rebuild in 0.3 s (cached).
+- A real phone will be slower; expect seconds per clip on WASM. Not measured on a phone yet.
+
+### Not done
+- External calls for unsure sentences (hosted open models or a home Ollama server): left for later, as asked. The unsure list is the hook.
+- Face flagging: later, as asked. On-device drafts treat every clip as usable.
+- No title or caption overlays on on-device drafts (Claude wrote those).
+
 ## Phase 2: AI modules
 
 ### Shape

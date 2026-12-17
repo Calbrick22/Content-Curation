@@ -79,7 +79,8 @@
           "lines": [
             "terminal: deploy succeeded",
             "green checkmarks"
-          ]
+          ],
+          "photo": "laptop-terminal"
         }
       ],
       "tags": [
@@ -100,7 +101,8 @@
           "lines": [
             "revenue chart going up",
             "new reporting dashboard"
-          ]
+          ],
+          "photo": "dashboard-chart"
         }
       ],
       "tags": [
@@ -120,7 +122,8 @@
           "lines": [
             "whiteboard with sticky notes",
             "team standup"
-          ]
+          ],
+          "photo": "team-standup"
         }
       ],
       "tags": [
@@ -140,7 +143,8 @@
           "lines": [
             "flat white",
             "steam rising"
-          ]
+          ],
+          "photo": "coffee-cup"
         }
       ],
       "tags": [
@@ -159,7 +163,8 @@
           "lines": [
             "evening commute",
             "city lights passing"
-          ]
+          ],
+          "photo": "commute-train"
         }
       ],
       "tags": [
@@ -178,7 +183,8 @@
           "lines": [
             "chalk bag",
             "climbing shoes"
-          ]
+          ],
+          "photo": "gym-entrance"
         },
         {
           "seconds": 3.5,
@@ -187,7 +193,8 @@
           "lines": [
             "purple route",
             "bouldering problem"
-          ]
+          ],
+          "photo": "climb-wall"
         }
       ],
       "tags": [
@@ -208,7 +215,8 @@
             "close up",
             "chalk dust",
             "sore fingers"
-          ]
+          ],
+          "photo": "chalk-hands"
         }
       ],
       "tags": [
@@ -227,7 +235,8 @@
           "lines": [
             "pasta",
             "kitchen table"
-          ]
+          ],
+          "photo": "dinner-plate"
         }
       ],
       "tags": [

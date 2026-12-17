@@ -1,15 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, Lock, Sparkles } from "lucide-react";
-import { unlockAi, AiRequestError } from "@/ai/api-client";
+import { AiRequestError, getAiSession, unlockAi } from "@/ai/api-client";
+import { LOCAL_MATCH_MODEL, LOCAL_MATCH_MODELS } from "@/ai/config";
 import { AiUnavailableError, type DraftProgress } from "@/ai/build-draft";
 import { summarizeUsage } from "@/ai/cost";
 import type { AiStep } from "@/ai/schemas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { MediaAsset } from "@/media/types";
-import { buildDayDraft, isDraftCurrent } from "../day-session";
+import { buildDayDraft, type DraftMode, isDraftCurrent } from "../day-session";
 import type { DayRecord } from "../types";
 
 type Blocked = { reason: "locked" | "not-configured"; message: string } | null;
@@ -25,6 +26,12 @@ function progressText(progress: DraftProgress): string {
 	switch (progress.stage) {
 		case "checking":
 			return "Getting ready...";
+		case "downloading": {
+			const mb = (bytes: number) => Math.round(bytes / 1e6);
+			return progress.total > 0
+				? `Downloading the matching model (only once): ${mb(progress.loaded)} of ${mb(progress.total)} MB`
+				: "Loading the matching model...";
+		}
 		case "analysing":
 			return `Looking at your clips: ${progress.done} of ${progress.total}${progress.cached ? ` (${progress.cached} seen before)` : ""}`;
 		case "planning":
@@ -50,13 +57,24 @@ export function DraftStep({
 	const [unlocking, setUnlocking] = useState(false);
 
 	const ready = Boolean(day?.transcript) && clips.length > 0;
+	// Claude is offered only when the server has a key for it.
+	const [claudeAvailable, setClaudeAvailable] = useState(false);
+	useEffect(() => {
+		let live = true;
+		getAiSession()
+			.then((session) => live && setClaudeAvailable(session.configured))
+			.catch(() => {});
+		return () => {
+			live = false;
+		};
+	}, []);
 	const building = progress !== null;
 
 	const build = async ({
-		useAi,
+		mode,
 		reason,
 	}: {
-		useAi: boolean;
+		mode: DraftMode;
 		reason?: string;
 	}) => {
 		if (!day) return;
@@ -65,7 +83,7 @@ export function DraftStep({
 		setProgress({ stage: "checking" });
 		try {
 			onDayChange(
-				await buildDayDraft({ day, useAi, reason, onProgress: setProgress }),
+				await buildDayDraft({ day, mode, reason, onProgress: setProgress }),
 			);
 		} catch (caught) {
 			if (caught instanceof AiUnavailableError && caught.reason !== "other") {
@@ -87,7 +105,7 @@ export function DraftStep({
 		try {
 			await unlockAi(passcode);
 			setPasscode("");
-			await build({ useAi: true });
+			await build({ mode: "claude" });
 		} catch (caught) {
 			setError(
 				caught instanceof AiRequestError ? caught.message : "Couldn't unlock.",
@@ -154,11 +172,32 @@ export function DraftStep({
 					className="h-12 w-full gap-2 rounded-xl text-base"
 					variant={draft && !stale ? "outline" : "default"}
 					disabled={!ready || disabled}
-					onClick={() => void build({ useAi: true })}
+					onClick={() => void build({ mode: "on-device" })}
 				>
 					<Sparkles className="size-5" />
 					{draft ? "Rebuild my draft" : "Build my draft"}
 				</Button>
+			)}
+
+			{!building && !blocked && (
+				<p className="text-muted-foreground text-xs">
+					Matches clips to your words on this phone. Nothing is uploaded or
+					charged. The first time downloads a{" "}
+					{LOCAL_MATCH_MODELS[LOCAL_MATCH_MODEL].downloadMb} MB model.
+					{claudeAvailable && ready && (
+						<>
+							{" "}
+							<button
+								type="button"
+								className="underline"
+								disabled={disabled}
+								onClick={() => void build({ mode: "claude" })}
+							>
+								Use Claude instead (paid)
+							</button>
+						</>
+					)}
+				</p>
 			)}
 
 			{!ready && !draft && (
@@ -175,7 +214,7 @@ export function DraftStep({
 					<Button
 						variant="outline"
 						onClick={() =>
-							void build({ useAi: false, reason: blocked.message })
+							void build({ mode: "simple", reason: blocked.message })
 						}
 					>
 						Build a simple draft instead
@@ -204,8 +243,10 @@ export function DraftStep({
 								data-testid="draft-summary"
 							>
 								{draft.plan.origin === "model"
-									? "AI draft"
-									: "Simple draft (clips in order)"}{" "}
+									? "Claude draft"
+									: draft.plan.origin === "on-device"
+										? "On-device draft"
+										: "Simple draft (clips in order)"}{" "}
 								· {draft.plan.shots.length} shots
 								{draft.plan.repairs.length > 0 &&
 									` · ${draft.plan.repairs.length} small fixes`}
@@ -224,6 +265,24 @@ export function DraftStep({
 								Why: {draft.plan.rejectedBecause[0]}
 							</p>
 						)}
+					{draft.notes?.some((note) => note.unsure) && (
+						<div className="text-xs" data-testid="draft-unsure">
+							<p className="font-medium">
+								No clear match for{" "}
+								{draft.notes.filter((note) => note.unsure).length} of{" "}
+								{draft.notes.length} sentences. Check these first:
+							</p>
+							<ul className="text-muted-foreground mt-1 list-disc pl-4">
+								{draft.notes
+									.filter((note) => note.unsure)
+									.map((note) => (
+										<li key={note.startSec}>
+											"{note.text}" → {clipNames.get(note.clipId ?? "") ?? "?"}
+										</li>
+									))}
+							</ul>
+						</div>
+					)}
 					{draft.notices.length > 0 && (
 						<p className="text-muted-foreground text-xs">
 							Not described: {draft.notices.join("; ")}

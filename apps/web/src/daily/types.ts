@@ -1,3 +1,4 @@
+import type { SentenceNote } from "@/ai/local/local-planner";
 import type { AiUsage, ClipDescription, EditPlan } from "@/ai/schemas";
 import type {
 	TranscriptionSegment,
@@ -34,6 +35,8 @@ export interface DayDraft {
 	/** The clips and voiceover the draft was built from, to spot changes. */
 	inputsKey: string;
 	notices: string[];
+	/** On-device drafts: how each sentence was matched, for the draft card. */
+	notes?: SentenceNote[];
 	createdAt: string;
 }
 

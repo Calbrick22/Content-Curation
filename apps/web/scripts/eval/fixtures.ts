@@ -19,7 +19,16 @@ export interface FixtureScene {
 	bg: string;
 	title: string;
 	lines: string[];
+	/** Key in photos.json: the real photo used for this scene's photo clip. */
+	photo?: string;
 }
+
+/**
+ * Two versions of every clip. "cards" draw the scene's label as text, which
+ * suits Claude's analysis but flatters image-text matching (it can read).
+ * "photos" pan across a real photo of the scene, with no label.
+ */
+export type Footage = "cards" | "photos";
 
 export interface FixtureClip {
 	id: string;
@@ -63,8 +72,13 @@ export function dayDir(day: FixtureDay): string {
 	return path.join(FIXTURES_DIR, day.id);
 }
 
-export function clipPath(day: FixtureDay, clipId: string): string {
-	return path.join(dayDir(day), "clips", `${clipId}.mp4`);
+export function clipPath(
+	day: FixtureDay,
+	clipId: string,
+	footage: Footage = "cards",
+): string {
+	const folder = footage === "cards" ? "clips" : "clips-photos";
+	return path.join(dayDir(day), folder, `${clipId}.mp4`);
 }
 
 export function clipDurationSec(clip: FixtureClip): number {

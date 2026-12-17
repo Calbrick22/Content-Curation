@@ -6,8 +6,16 @@
  *   bun run eval -- --planner oracle             # checks the harness itself (should score 100%)
  *   bun run eval -- --planner claude --confirm   # Claude plans from the hand-written catalog
  *   bun run eval -- --planner claude --catalog claude --confirm   # the full pipeline
+ *   bun run eval -- --planner local              # on-device matching, real photos, free
+ *   bun run eval -- --planner local --model siglip-b16 --footage cards
  *
  * Options: --days 01,03 (prefixes), --runs N, --verbose (per-sentence table).
+ * For --planner local: --model (a key of LOCAL_MATCH_MODELS), --footage
+ * photos|cards (default photos; cards print each scene's label, which the
+ * model can read, so they flatter it) and --template (what is embedded for
+ * each sentence, "{}" is the sentence). Generate photo clips with
+ * `bun run fixtures -- --footage photos`. Embeddings are cached in
+ * fixtures/days/.cache/.
  * Anything with "claude" calls the Claude API and spends money, so it needs
  * --confirm; it prints an estimate first. Generate the clips with
  * `bun run fixtures` before using --catalog claude.
@@ -18,9 +26,30 @@
  * footage remained).
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
-import { AI_MODEL } from "@/ai/config";
+import {
+	AI_MODEL,
+	LOCAL_MATCH_MODEL,
+	LOCAL_MATCH_MODELS,
+	LOCAL_PLANNER,
+	type LocalMatchModelKey,
+} from "@/ai/config";
+import { type Embedder, loadEmbedder, RawImage } from "@/ai/local/embedder";
+import type { ClipEmbeddings } from "@/ai/local/matching";
+import {
+	planOnDevice,
+	SENTENCE_TEMPLATE,
+	sentenceTexts,
+} from "@/ai/local/plan-on-device";
 import { summarizeUsage } from "@/ai/cost";
 import { round3 } from "@/ai/cuts";
 import { frameTimes, scaledSize } from "@/ai/frames";
@@ -44,6 +73,7 @@ import {
 	dayDir,
 	FIXTURES_DIR,
 	type FixtureDay,
+	type Footage,
 	labelCatalog,
 	loadDays,
 	scriptedTranscript,
@@ -58,18 +88,43 @@ function option(name: string, fallback: string): string {
 const planner = option("planner", "fallback") as
 	| "fallback"
 	| "oracle"
-	| "claude";
+	| "claude"
+	| "local";
 const catalogSource = option("catalog", "labels") as "labels" | "claude";
 const runs = Number(option("runs", "1"));
 const onlyDays = option("days", "").split(",").filter(Boolean);
 const confirmed = args.includes("--confirm");
 const verbose = args.includes("--verbose");
+const footage = option(
+	"footage",
+	planner === "local" ? "photos" : "cards",
+) as Footage;
+const matchModel = option("model", LOCAL_MATCH_MODEL) as LocalMatchModelKey;
+const template = option("template", SENTENCE_TEMPLATE);
+// --set neighbourWeight=0,reusePenalty=0.4: try planner settings without editing config.
+const overrides = Object.fromEntries(
+	option("set", "")
+		.split(",")
+		.filter(Boolean)
+		.map((pair) => pair.split("=") as [string, string]),
+);
+for (const [key, value] of Object.entries(overrides)) {
+	if (!(key in LOCAL_PLANNER) || Number.isNaN(Number(value))) {
+		console.error(`--set: unknown or non-numeric ${key}=${value}`);
+		process.exit(2);
+	}
+	(LOCAL_PLANNER as unknown as Record<string, number>)[key] = Number(value);
+}
 
 if (
-	!["fallback", "oracle", "claude"].includes(planner) ||
-	!["labels", "claude"].includes(catalogSource)
+	!["fallback", "oracle", "claude", "local"].includes(planner) ||
+	!["labels", "claude"].includes(catalogSource) ||
+	!["cards", "photos"].includes(footage) ||
+	!(matchModel in LOCAL_MATCH_MODELS)
 ) {
-	console.error("--planner fallback|oracle|claude, --catalog labels|claude");
+	console.error(
+		`--planner fallback|oracle|claude|local, --catalog labels|claude, --footage cards|photos, --model ${Object.keys(LOCAL_MATCH_MODELS).join("|")}`,
+	);
 	process.exit(2);
 }
 
@@ -142,6 +197,111 @@ async function catalogFor(day: FixtureDay): Promise<ClipDescription[]> {
 	return day.clips.map((clip) => cached[clip.id]);
 }
 
+// ---------------------------------------------------------------- on-device
+
+let embedder: Embedder | null = null;
+const timing = { loadMs: 0, frames: 0, frameMs: 0, sentences: 0, textMs: 0 };
+
+async function getEmbedder(): Promise<Embedder> {
+	if (!embedder) {
+		const started = performance.now();
+		embedder = await loadEmbedder(matchModel, { device: "cpu" });
+		timing.loadMs = performance.now() - started;
+	}
+	return embedder;
+}
+
+function embeddingCachePath(day: FixtureDay) {
+	return path.join(
+		FIXTURES_DIR,
+		".cache",
+		"embeddings",
+		footage,
+		matchModel,
+		`${day.id}.json`,
+	);
+}
+
+/** Frame embeddings for each clip, as the phone would make them. */
+async function clipEmbeddingsFor(day: FixtureDay): Promise<ClipEmbeddings[]> {
+	const cacheFile = embeddingCachePath(day);
+	if (existsSync(cacheFile)) return JSON.parse(readFileSync(cacheFile, "utf8"));
+	const model = await getEmbedder();
+	const work = mkdtempSync(path.join(tmpdir(), "daily-cut-frames-"));
+	try {
+		const out: ClipEmbeddings[] = [];
+		for (const clip of day.clips) {
+			const file = clipPath(day, clip.id, footage);
+			if (!existsSync(file))
+				throw new Error(
+					`Missing ${file}. Run \`bun run fixtures -- --footage ${footage}\` first.`,
+				);
+			const durationSec = clipDurationSec(clip);
+			const frames = sampleFramesWithFfmpeg(file, durationSec);
+			const images = await Promise.all(
+				frames.map((frame, index) => {
+					const jpeg = path.join(work, `${clip.id}-${index}.jpg`);
+					writeFileSync(jpeg, Buffer.from(frame.jpegBase64, "base64"));
+					return RawImage.read(jpeg);
+				}),
+			);
+			const started = performance.now();
+			const vectors = await model.embedImages(images);
+			timing.frameMs += performance.now() - started;
+			timing.frames += images.length;
+			out.push({
+				clipId: clip.id,
+				durationSec,
+				frames: frames.map((frame, index) => ({
+					timeSec: frame.timeSec,
+					vector: vectors[index],
+				})),
+			});
+		}
+		mkdirSync(path.dirname(cacheFile), { recursive: true });
+		writeFileSync(cacheFile, JSON.stringify(out));
+		return out;
+	} finally {
+		rmSync(work, { recursive: true, force: true });
+	}
+}
+
+/** What the phone knows about a clip without any AI: its length. */
+function blankCatalog(day: FixtureDay): ClipDescription[] {
+	return labelCatalog(day).map((clip) => ({
+		...clip,
+		summary: "",
+		setting: "unknown",
+		activity: "unknown",
+		tags: [],
+		promptVersion: "none",
+		segments: [
+			{
+				...clip.segments[0],
+				startSec: 0,
+				endSec: clip.durationSec,
+				description: "Not described.",
+			},
+		],
+	}));
+}
+
+async function localPlan(
+	day: FixtureDay,
+	transcript: TimedTranscript,
+): Promise<EditPlan> {
+	const clips = await clipEmbeddingsFor(day);
+	const context = { transcript, catalog: blankCatalog(day) };
+	const model = await getEmbedder();
+	const texts = sentenceTexts(context, template);
+	const started = performance.now();
+	const sentenceVectors = await model.embedTexts(texts);
+	timing.textMs += performance.now() - started;
+	timing.sentences += texts.length;
+	return planOnDevice({ context, model: matchModel, clips, sentenceVectors })
+		.plan;
+}
+
 // ---------------------------------------------------------------- planners
 
 /** A plan straight from the labels: the first acceptable clip per sentence. */
@@ -211,6 +371,7 @@ async function planFor(
 	}
 	if (planner === "fallback")
 		return fallbackOnlyPlan({ transcript, catalog }, "eval: fallback planner");
+	if (planner === "local") return localPlan(day, transcript);
 	const result = await planEditWithClaude({ transcript, catalog });
 	usage.push(...result.usage);
 	return result.plan;
@@ -275,9 +436,19 @@ async function main() {
 		}
 	}
 
-	console.log(
-		`\nplanner: ${planner}${planner === "claude" ? ` (${EDIT_DIRECTOR_VERSION})` : ""}   catalog: ${catalogSource}${catalogSource === "claude" ? ` (${CLIP_ANALYST_VERSION})` : ""}   model: ${usesClaude ? AI_MODEL : "none"}\n`,
-	);
+	if (planner === "local") {
+		console.log(
+			`\nplanner: local   model: ${matchModel} (${LOCAL_MATCH_MODELS[matchModel].id})   footage: ${footage}   template: "${template}"${Object.keys(overrides).length ? `   set: ${option("set", "")}` : ""}\n`,
+		);
+		if (footage === "cards")
+			console.log(
+				"Note: cards show each scene's label as text, which the model can read. Use --footage photos for a fair score.\n",
+			);
+	} else {
+		console.log(
+			`\nplanner: ${planner}${planner === "claude" ? ` (${EDIT_DIRECTOR_VERSION})` : ""}   catalog: ${catalogSource}${catalogSource === "claude" ? ` (${CLIP_ANALYST_VERSION})` : ""}   model: ${usesClaude ? AI_MODEL : "none"}\n`,
+		);
+	}
 	console.log(
 		`${pad("day", 24)}${pad("valid", 7)}${pad("match", 12)}${pad("pacing", 12)}${pad("variety", 12)}${pad("shots", 7)}${pad("mean", 7)}${pad("origin", 10)}${pad("tries", 6)}fixes`,
 	);
@@ -324,6 +495,13 @@ async function main() {
 	console.log(
 		`\nOVERALL  coverage validity ${pct(total.valid, rows.length)} (${total.valid}/${rows.length})   match accuracy ${pct(total.matched, total.sentences)} (${total.matched}/${total.sentences})   pacing ${pct(total.paced, total.shots)}   variety ${pct(total.shots - total.premature, total.shots)}   face ${total.face.toFixed(1)} s`,
 	);
+	if (planner === "local") {
+		const per = (ms: number, n: number) =>
+			n ? `${(ms / n).toFixed(0)} ms` : "cached";
+		console.log(
+			`TIME     model load ${timing.loadMs ? `${(timing.loadMs / 1000).toFixed(1)} s` : "not needed"}, ${per(timing.frameMs, timing.frames)} per frame (${timing.frames} frames), ${per(timing.textMs, timing.sentences)} per sentence. Server CPU, not a phone.`,
+		);
+	}
 	const cost = summarizeUsage(usage);
 	if (cost.calls > 0) {
 		const planning = summarizeUsage(
@@ -343,7 +521,15 @@ async function main() {
 		at: new Date().toISOString(),
 		planner,
 		catalog: catalogSource,
-		model: usesClaude ? AI_MODEL : null,
+		model: usesClaude
+			? AI_MODEL
+			: planner === "local"
+				? LOCAL_MATCH_MODELS[matchModel].id
+				: null,
+		footage: planner === "local" ? footage : undefined,
+		template: planner === "local" ? template : undefined,
+		settings: planner === "local" ? { ...LOCAL_PLANNER } : undefined,
+		timing: planner === "local" ? timing : undefined,
 		prompts: {
 			clipAnalyst: CLIP_ANALYST_VERSION,
 			editDirector: EDIT_DIRECTOR_VERSION,
@@ -358,7 +544,11 @@ async function main() {
 			plan,
 		})),
 	};
-	const file = path.join(resultsDir, `${planner}-${catalogSource}.json`);
+	const name =
+		planner === "local"
+			? `local-${matchModel}-${footage}`
+			: `${planner}-${catalogSource}`;
+	const file = path.join(resultsDir, `${name}.json`);
 	writeFileSync(file, `${JSON.stringify(report, null, 1)}\n`);
 	console.log(`\nSaved ${path.relative(process.cwd(), file)}`);
 }

@@ -16,6 +16,7 @@ import {
 	sampleVideoFrames,
 	STILL_IMAGE_DURATION_SEC,
 } from "./frames";
+import type { SentenceNote } from "./local/local-planner";
 import { fallbackOnlyPlan } from "./planner";
 import type {
 	AiUsage,
@@ -33,6 +34,7 @@ import type {
 
 export type DraftProgress =
 	| { stage: "checking" }
+	| { stage: "downloading"; loaded: number; total: number }
 	| { stage: "analysing"; done: number; total: number; cached: number }
 	| { stage: "planning" };
 
@@ -40,6 +42,8 @@ export interface DraftResult {
 	plan: EditPlan;
 	catalog: ClipDescription[];
 	usage: AiUsage[];
+	/** On-device drafts: how each sentence was matched. */
+	notes?: SentenceNote[];
 	/** Clips that couldn't be described and went in with their name only. */
 	notices: string[];
 }

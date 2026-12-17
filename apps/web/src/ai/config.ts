@@ -57,3 +57,55 @@ export const PACING_RANGE_SEC = [1.2, 4] as const;
 
 /** Times closer than this are treated as equal when validating. */
 export const TIME_EPSILON_SEC = 0.02;
+
+/**
+ * On-device matching: an image-text embedding model scores how well each
+ * clip's frames fit each sentence. Runs in the browser with Transformers.js,
+ * and in Bun for the eval. Sizes are the download for the dtypes below.
+ */
+export const LOCAL_MATCH_MODELS = {
+	"clip-b32": {
+		id: "Xenova/clip-vit-base-patch32",
+		kind: "clip",
+		licence: "MIT",
+		downloadMb: 153,
+		/** CLIP's learned temperature. */
+		logitScale: 100,
+	},
+	"siglip-b16": {
+		id: "Xenova/siglip-base-patch16-224",
+		kind: "siglip",
+		licence: "Apache-2.0",
+		downloadMb: 205,
+		logitScale: 117,
+	},
+} as const;
+
+export type LocalMatchModelKey = keyof typeof LOCAL_MATCH_MODELS;
+
+export const LOCAL_MATCH_MODEL: LocalMatchModelKey = "clip-b32";
+
+/** 8-bit weights for both halves of the model: a quarter of full size. */
+export const LOCAL_MATCH_DTYPE = "q8" as const;
+
+/** Tuning for the on-device planner. See DECISIONS.md for how these were set. */
+export const LOCAL_PLANNER = {
+	/** Shots aim for this length, within shotRangeSec, cut on word gaps. */
+	targetShotSec: 2.5,
+	shotRangeSec: [1.5, 3.5] as [number, number],
+	/** How far a cut may move to land in a gap between words. */
+	snapToGapSec: 0.6,
+	/** A sentence's stretch shorter than this joins a neighbour. */
+	minSpanSec: 1.2,
+	/** How much of an unsure sentence's score comes from the sentences either side. */
+	neighbourWeight: 0.5,
+	/** 1 to combine sentence-to-clip and clip-to-sentence scores (dual softmax). */
+	dualSoftmax: 0,
+	/** Unsure when the best clip's share is below this or barely ahead. */
+	unsureShare: 0.35,
+	unsureMargin: 0.1,
+	/** Taken off a clip's score when its unseen footage has run out. */
+	reusePenalty: 0.25,
+	/** Taken off the clip shown in the shot just before. */
+	repeatPenalty: 0.05,
+};

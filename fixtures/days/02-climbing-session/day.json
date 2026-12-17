@@ -70,7 +70,8 @@
           "lines": [
             "warm up",
             "stretching"
-          ]
+          ],
+          "photo": "stretching"
         },
         {
           "seconds": 3,
@@ -79,7 +80,8 @@
           "lines": [
             "finger strength",
             "dead hang"
-          ]
+          ],
+          "photo": "hangboard"
         }
       ],
       "tags": [
@@ -98,7 +100,8 @@
           "title": "YELLOW ROUTE ON WALL",
           "lines": [
             "easy warm-up climb"
-          ]
+          ],
+          "photo": "yellow-route"
         }
       ],
       "tags": [
@@ -118,7 +121,8 @@
           "lines": [
             "roof section",
             "red holds"
-          ]
+          ],
+          "photo": "overhang"
         }
       ],
       "tags": [
@@ -138,7 +142,8 @@
           "lines": [
             "falling off",
             "padded floor"
-          ]
+          ],
+          "photo": "crash-mat"
         }
       ],
       "tags": [
@@ -157,7 +162,8 @@
           "lines": [
             "top rope",
             "belay device"
-          ]
+          ],
+          "photo": "rope-harness"
         }
       ],
       "tags": [
@@ -176,7 +182,8 @@
           "title": "WATER BOTTLE ON BENCH",
           "lines": [
             "rest break"
-          ]
+          ],
+          "photo": "water-bottle"
         }
       ],
       "tags": [
@@ -195,7 +202,8 @@
           "lines": [
             "leaving the gym",
             "orange sky"
-          ]
+          ],
+          "photo": "sunset-car-park"
         }
       ],
       "tags": [

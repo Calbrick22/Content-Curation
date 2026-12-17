@@ -30,6 +30,7 @@ Success means a finished, postable video in **under 10 minutes of my time per da
 - **Not** the new `opencut-app/opencut` rewrite. It's a skeleton with no timeline or export yet.
 - **Primary device: phone** (iOS Safari and Android Chrome). Desktop must keep working, but mobile is where the daily flow lives.
 - **AI understanding via the Claude API**, called from server-side routes only. The API key never reaches the browser. Video files stay on the device. Only downscaled still frames and transcript text go to the API.
+- **Changed after Phase 2: on-device first.** The draft is matched on the phone by an open-source image-text model (CLIP, via Transformers.js), with nothing uploaded and nothing charged. The Claude routes stay as an optional, paid alternative that only shows when the server has a key. Calling hosted open-source models for sentences the phone isn't sure about, and face flagging, are future features, to be decided after testing on real clips. See DECISIONS.md, "On-device matching".
 - **Auto-draft, then tweak:** the AI produces a full draft timeline that opens in the existing editor. It must never export without me reviewing it.
 - **Single user (me).** No multi-tenant accounts. Strip or bypass anything that exists only for the public opencut.app site if it gets in the way.
 </decisions_already_made>

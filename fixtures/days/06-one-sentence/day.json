@@ -28,7 +28,8 @@
           "title": "CAR WITH L PLATES",
           "lines": [
             "driving test centre"
-          ]
+          ],
+          "photo": "l-plates"
         }
       ],
       "tags": [
@@ -47,7 +48,8 @@
           "title": "SUPERMARKET AISLE",
           "lines": [
             "shopping trolley"
-          ]
+          ],
+          "photo": "supermarket"
         }
       ],
       "tags": [
@@ -64,7 +66,8 @@
           "title": "WASHING MACHINE",
           "lines": [
             "laundry"
-          ]
+          ],
+          "photo": "laundry"
         }
       ],
       "tags": [
@@ -81,7 +84,8 @@
           "title": "BUS STOP",
           "lines": [
             "timetable"
-          ]
+          ],
+          "photo": "bus-stop"
         }
       ],
       "tags": [
@@ -98,7 +102,8 @@
           "title": "HOUSE PLANT",
           "lines": [
             "windowsill"
-          ]
+          ],
+          "photo": "plant"
         }
       ],
       "tags": [
@@ -115,7 +120,8 @@
           "title": "KEYS IN A BOWL",
           "lines": [
             "hallway"
-          ]
+          ],
+          "photo": "keys-bowl"
         }
       ],
       "tags": [

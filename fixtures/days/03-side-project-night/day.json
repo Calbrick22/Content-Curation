@@ -98,7 +98,8 @@
           "lines": [
             "typescript file",
             "dark theme"
-          ]
+          ],
+          "photo": "code-editor"
         }
       ],
       "tags": [
@@ -118,7 +119,8 @@
           "lines": [
             "3 tests failing",
             "red output"
-          ]
+          ],
+          "photo": "terminal-red"
         }
       ],
       "tags": [
@@ -138,7 +140,8 @@
           "lines": [
             "all tests passing",
             "green output"
-          ]
+          ],
+          "photo": "passing-tests"
         }
       ],
       "tags": [
@@ -157,7 +160,8 @@
           "lines": [
             "hand drawn app sketch",
             "pen"
-          ]
+          ],
+          "photo": "notebook-sketch"
         }
       ],
       "tags": [
@@ -177,7 +181,8 @@
           "lines": [
             "fluffy cat",
             "laptop"
-          ]
+          ],
+          "photo": "cat-keyboard"
         }
       ],
       "tags": [
@@ -196,7 +201,8 @@
           "lines": [
             "dark street",
             "late"
-          ]
+          ],
+          "photo": "night-window"
         }
       ],
       "tags": [

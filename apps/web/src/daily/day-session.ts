@@ -4,6 +4,7 @@ import {
 	type DraftProgress,
 	type DraftResult,
 } from "@/ai/build-draft";
+import { buildDraftOnDevice } from "@/ai/local/build-on-device";
 import type { TimedTranscript } from "@/ai/schemas";
 import { EditorCore } from "@/core";
 import { decodeAudioToFloat32 } from "@/media/audio";
@@ -329,14 +330,17 @@ function dayTranscript(day: DayRecord): TimedTranscript {
  * Builds the day's draft plan and saves it with the AI usage. With
  * `useAi: false` the plan is made in code (clips in order).
  */
+export type DraftMode = "on-device" | "claude" | "simple";
+
 export async function buildDayDraft({
 	day,
-	useAi,
-	reason = "AI draft not used.",
+	mode,
+	reason = "Simple draft chosen.",
 	onProgress,
 }: {
 	day: DayRecord;
-	useAi: boolean;
+	/** on-device: matching model on the phone. claude: the paid API. simple: clips in order. */
+	mode: DraftMode;
 	reason?: string;
 	onProgress?: (progress: DraftProgress) => void;
 }): Promise<DayRecord> {
@@ -344,14 +348,18 @@ export async function buildDayDraft({
 	const clips = getDayClips({ day });
 	if (clips.length === 0) throw new Error("Add some clips first.");
 	const transcript = dayTranscript(day);
-	const result: DraftResult = useAi
-		? await buildDraftWithAi({ clips, transcript, onProgress })
-		: buildDraftWithoutAi({ clips, transcript, reason });
+	const result: DraftResult =
+		mode === "on-device"
+			? await buildDraftOnDevice({ clips, transcript, onProgress })
+			: mode === "claude"
+				? await buildDraftWithAi({ clips, transcript, onProgress })
+				: buildDraftWithoutAi({ clips, transcript, reason });
 	const draft: DayDraft = {
 		plan: result.plan,
 		catalog: result.catalog,
 		inputsKey: draftInputsKey({ day, clips }),
 		notices: result.notices,
+		notes: result.notes,
 		createdAt: new Date().toISOString(),
 	};
 	return saveDay({

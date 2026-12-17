@@ -13,7 +13,7 @@ interface Window {
 }
 
 /** The parts of a clip worth showing: usable segments, else the whole clip. */
-function usableWindows(clip: ClipDescription): Window[] {
+export function usableWindows(clip: ClipDescription): Window[] {
 	const windows = clip.segments
 		.filter(isUsableSegment)
 		.map((segment) => ({

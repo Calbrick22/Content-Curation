@@ -1,15 +1,19 @@
 /**
- * Draws the fixture clips with ffmpeg and writes each day's scripted
+ * Makes the fixture clips with ffmpeg and writes each day's scripted
  * transcript. Clips are generated, not committed: run `bun run fixtures`.
  *
- * Each scene is a coloured 540x960 card with a big title and a few lines of
- * text, with the text drifting so frames aren't identical.
+ *   bun run fixtures                     # cards: coloured cards with the scene's label as text
+ *   bun run fixtures -- --footage photos # photos: a slow pan across a real photo of each scene
+ *
+ * Photos come from Wikimedia Commons (listed with licence and author in
+ * fixtures/days/photos.json) and are downloaded on first use, not committed.
  */
 import { execFileSync } from "node:child_process";
 import {
 	existsSync,
 	mkdirSync,
 	mkdtempSync,
+	readFileSync,
 	rmSync,
 	writeFileSync,
 } from "node:fs";
@@ -19,6 +23,8 @@ import {
 	clipDurationSec,
 	clipPath,
 	dayDir,
+	FIXTURES_DIR,
+	type Footage,
 	type FixtureScene,
 	loadDays,
 	scriptedTranscript,
@@ -27,6 +33,77 @@ import {
 const FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf";
 const FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
 const force = process.argv.includes("--force");
+const footageIndex = process.argv.indexOf("--footage");
+const footage: Footage =
+	footageIndex >= 0 && process.argv[footageIndex + 1] === "photos"
+		? "photos"
+		: "cards";
+
+interface PhotoEntry {
+	file: string;
+	url: string;
+	licence: string;
+	author: string;
+}
+const PHOTOS_FILE = path.join(FIXTURES_DIR, "photos.json");
+const PHOTO_CACHE = path.join(FIXTURES_DIR, "_photos");
+
+async function photoFor(key: string): Promise<string> {
+	const photos: Record<string, PhotoEntry> = JSON.parse(
+		readFileSync(PHOTOS_FILE, "utf8"),
+	);
+	const entry = photos[key];
+	if (!entry) throw new Error(`No photo "${key}" in photos.json`);
+	mkdirSync(PHOTO_CACHE, { recursive: true });
+	const file = path.join(PHOTO_CACHE, `${key}.jpg`);
+	if (existsSync(file)) return file;
+	// Gentle on the photo hosts: one download every few seconds.
+	await new Promise((resolve) => setTimeout(resolve, 3000));
+	for (let attempt = 1; ; attempt++) {
+		const response = await fetch(entry.url, {
+			headers: { "User-Agent": "daily-cut-fixtures/0.1 (eval test footage)" },
+		});
+		if (response.ok) {
+			writeFileSync(file, new Uint8Array(await response.arrayBuffer()));
+			return file;
+		}
+		// Commons rate-limits bursts; wait and try again.
+		if (attempt >= 8) throw new Error(`${entry.url}: HTTP ${response.status}`);
+		await new Promise((resolve) => setTimeout(resolve, attempt * 15000));
+	}
+}
+
+/** A slow diagonal pan across the photo, cropped to 540x960. */
+function panScene(scene: FixtureScene, photo: string, out: string) {
+	const s = scene.seconds;
+	execFileSync("ffmpeg", [
+		"-v",
+		"error",
+		"-y",
+		"-loop",
+		"1",
+		"-i",
+		photo,
+		"-t",
+		String(s),
+		"-r",
+		"24",
+		"-vf",
+		[
+			"scale=648:1152:force_original_aspect_ratio=increase",
+			"crop=648:1152",
+			`crop=540:960:x='(in_w-540)*t/${s}':y='(in_h-960)*t/${s}'`,
+			"format=yuv420p",
+		].join(","),
+		"-c:v",
+		"libx264",
+		"-crf",
+		"28",
+		"-preset",
+		"veryfast",
+		out,
+	]);
+}
 
 function drawScene(
 	scene: FixtureScene,
@@ -72,25 +149,32 @@ function drawScene(
 	]);
 }
 
-for (const day of loadDays(
-	process.argv.slice(2).filter((a) => !a.startsWith("--")),
-)) {
-	mkdirSync(path.join(dayDir(day), "clips"), { recursive: true });
+const onlyDays = process.argv
+	.slice(2)
+	.filter((a, i, all) => !a.startsWith("--") && all[i - 1] !== "--footage");
+for (const day of loadDays(onlyDays)) {
+	mkdirSync(path.dirname(clipPath(day, "x", footage)), { recursive: true });
 	const { transcript, sentenceSpans } = scriptedTranscript(day);
 	writeFileSync(
 		path.join(dayDir(day), "transcript.json"),
 		`${JSON.stringify({ ...transcript, sentenceSpans }, null, 1)}\n`,
 	);
 	for (const clip of day.clips) {
-		const out = clipPath(day, clip.id);
+		const out = clipPath(day, clip.id, footage);
 		if (existsSync(out) && !force) continue;
 		const work = mkdtempSync(path.join(tmpdir(), "daily-cut-fixture-"));
 		try {
-			const parts = clip.scenes.map((scene, index) => {
+			const parts: string[] = [];
+			for (const [index, scene] of clip.scenes.entries()) {
 				const part = path.join(work, `scene-${index}.mp4`);
-				drawScene(scene, part, work, index);
-				return part;
-			});
+				if (footage === "photos") {
+					if (!scene.photo) throw new Error(`${clip.id}: scene has no photo`);
+					panScene(scene, await photoFor(scene.photo), part);
+				} else {
+					drawScene(scene, part, work, index);
+				}
+				parts.push(part);
+			}
 			if (parts.length === 1) {
 				execFileSync("cp", [parts[0], out]);
 			} else {
@@ -132,6 +216,6 @@ for (const day of loadDays(
 		}
 	}
 	console.log(
-		`${day.id}: ${day.clips.length} clips, voiceover ${transcript.durationSec} s, ${transcript.words.length} words`,
+		`${day.id}: ${day.clips.length} ${footage} clips, voiceover ${transcript.durationSec} s, ${transcript.words.length} words`,
 	);
 }

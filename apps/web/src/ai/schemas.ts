@@ -83,7 +83,8 @@ export const EditPlanOutputSchema = z.object({
 	overlays: z.array(OverlaySchema),
 });
 
-export const PlanOriginSchema = z.enum(["model", "fallback"]);
+/** model: Claude planned it. on-device: matched on the phone. fallback: clips in order. */
+export const PlanOriginSchema = z.enum(["model", "on-device", "fallback"]);
 
 /** A checked plan, ready to apply to the timeline. */
 export const EditPlanSchema = EditPlanOutputSchema.extend({
