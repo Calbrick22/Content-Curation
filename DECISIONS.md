@@ -2,6 +2,16 @@
 
 Choices made while building Daily Cut, with the reason for each. Newest phase at the top.
 
+## Phase 5: hosting on Vercel
+
+Asked for: host the app on Vercel so it can be tested on a phone (the microphone needs HTTPS).
+
+- **Vercel over Cloudflare.** The repo came with an OpenNext set-up for Cloudflare Workers. It builds, but `wrangler deploy --dry-run` puts the worker at 3.5 MB compressed, over the free plan's 3 MB limit, so it would need the $5/month plan. On Vercel the Hobby plan is enough: the server only renders pages and the unused AI routes, and the heavy work happens in the browser.
+- **Connected to GitHub, not deployed from the CLI.** Importing the repo in Vercel's dashboard means every push deploys itself, so fixes found while testing go live without anyone holding a Vercel token. It needs one setting by hand, Root Directory `apps/web`; `apps/web/vercel.json` pins the rest.
+- **Checked before handing over:** `vercel build` with those settings completes, and the output is about 69 MB of static files (the largest, ONNX Runtime's WebAssembly, is 21.6 MB) and server functions well under Vercel's limits.
+- Page metadata falls back to Vercel's production address (`NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL`) when `NEXT_PUBLIC_SITE_URL` isn't set.
+- No secrets are set. Without `ANTHROPIC_API_KEY` and `DAILY_CUT_PASSCODE` the AI routes answer 503, so a public URL can't run up a Claude bill.
+
 ## Phases 3 and 4: timeline, phone editor, export, history
 
 Asked for: get the app to a functional state end to end, so it can be tested on a phone as a whole.

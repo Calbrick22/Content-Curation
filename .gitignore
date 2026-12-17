@@ -31,3 +31,6 @@ fixtures/days/*/clips/
 fixtures/days/*/clips-photos/
 fixtures/days/_photos/
 fixtures/days/.cache/
+
+# Vercel
+.vercel

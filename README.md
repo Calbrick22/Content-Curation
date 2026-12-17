@@ -12,7 +12,7 @@ A personal app for a faceless daily-journal TikTok account. Each day: pick the c
 - **On-device matching (done):** "Build my draft" now runs on the phone by default. An open-source image-text model (CLIP) scores how well each clip fits each sentence, and the planner picks clips from those scores. Nothing is uploaded or charged; the model downloads once (153 MB). The Claude path is still there as a paid option when the server has a key.
 - **Phase 3 (done):** the draft goes straight onto the timeline as one undoable step: 1080×1920 at 30 fps, the voiceover, the clips muted and cropped to fill, word-timed captions and a "Day N" title card.
 - **Phase 4 (done):** on a phone, "Review and export" opens a simple editor: watch and scrub, swap a shot's clip, move a cut, fix a caption, undo. Export makes an MP4 (H.264 and AAC) on the phone and opens the share sheet. History (`/days`) lists every day with its transcript and video, and the Today screen shows your streak.
-- **Phase 5:** deployment is still to come. The microphone needs HTTPS, so the app has to be hosted before it works on a phone.
+- **Phase 5 (in progress):** hosting on Vercel, so the app has an HTTPS address and the microphone works on a phone. See "Putting it online" below.
 
 ## Running locally
 
@@ -38,6 +38,18 @@ To also offer Claude as a paid alternative, set two things in `apps/web/.env.loc
 - `ANTHROPIC_API_KEY`: a Claude API key. For local development you can instead run `ant auth login` (Anthropic's CLI) and leave the key unset.
 
 With them set, the Draft step shows "Use Claude instead (paid)".
+
+### Putting it online (Vercel)
+
+The microphone only works over HTTPS, so test on a phone through a hosted copy. Vercel's free Hobby plan is enough: the server only serves pages, and all the work (transcribing, matching, export) happens on the phone.
+
+1. Sign in at [vercel.com](https://vercel.com) with GitHub, then choose **Add New… → Project** and import this repository.
+2. Set **Root Directory** to `apps/web`. Leave everything else as it is: `apps/web/vercel.json` sets the framework (Next.js), `bun install` and `bun run build`.
+3. Choose **Deploy**. Vercel builds the production branch (`main`) and gives you an address like `https://<project>.vercel.app`. Every push to `main` deploys again; pushes to other branches get their own preview address.
+
+No environment variables are needed. The Claude option stays off unless you add `DAILY_CUT_PASSCODE` and `ANTHROPIC_API_KEY` under **Settings → Environment Variables**.
+
+The repo also still has the Cloudflare set-up (`bun run deploy` in `apps/web`), but the app is 3.5 MB compressed, over the 3 MB limit of Cloudflare's free Workers plan.
 
 ### Tests and evals
 
