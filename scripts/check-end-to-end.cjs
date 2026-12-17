@@ -31,6 +31,7 @@ async function tracks(page) {
 		const t = editor.scenes.getActiveScene().tracks;
 		const el = (e) => ({
 			id: e.id,
+			name: e.name,
 			mediaId: e.mediaId ?? null,
 			start: e.startTime / 120000,
 			duration: e.duration / 120000,
@@ -40,6 +41,9 @@ async function tracks(page) {
 		return {
 			main: t.main.elements.map(el),
 			captions: (t.overlay.find((x) => x.name === "Captions")?.elements ?? []).map(el),
+			fades: (t.overlay.find((x) => x.name === "Transitions")?.elements ?? []).map(el),
+			overlayOrder: t.overlay.map((x) => x.name),
+			zooms: t.main.elements.filter((e) => e.animations?.["transform.scaleX"]).length,
 			time: editor.playback.getCurrentTime() / 120000,
 			playing: editor.playback.getIsPlaying(),
 		};
@@ -105,6 +109,8 @@ async function tracks(page) {
 	await page.getByRole("button", { name: "Build my draft" }).click();
 	await page.getByTestId("draft-applied").waitFor({ timeout: 10 * 60 * 1000 });
 	result.draftSec = elapsed();
+	result.draftMatches = await page.getByTestId("draft-matches").innerText().catch(() => null);
+	result.footageTip = await page.getByTestId("footage-tip").innerText().catch(() => null);
 	await page.screenshot({ path: path.join(OUT_DIR, `${TAG}-03-today-draft.png`), fullPage: true });
 
 	// --- Phone editor
@@ -116,6 +122,23 @@ async function tracks(page) {
 	let state = await tracks(page);
 	const before = state;
 	result.shots = state.main.length;
+	result.shotLengths = state.main.map((s) => Number(s.duration.toFixed(2)));
+	result.shotClips = state.main.map((s) => s.mediaId);
+	result.fades = state.fades.length;
+	result.zooms = state.zooms;
+	result.overlayOrder = state.overlayOrder;
+	for (const fade of state.fades) {
+		const index = Number(fade.name.replace("Crossfade ", ""));
+		const cut = state.main[index].start;
+		// Either the incoming shot starts early, or the outgoing one runs on.
+		const touches = Math.abs(fade.start + fade.duration - cut) < 1e-6 || Math.abs(fade.start - cut) < 1e-6;
+		assert(touches, `fade into shot ${index} isn't at its cut`);
+	}
+	for (let i = 1; i < state.main.length; i++) {
+		const sameClip = state.main[i].mediaId === state.main[i - 1].mediaId;
+		const carriesOn = Math.abs(state.main[i - 1].trimStart + state.main[i - 1].duration - state.main[i].trimStart) < 0.02;
+		assert(!(sameClip && !carriesOn && state.main[i].trimStart < state.main[i - 1].trimStart + state.main[i - 1].duration), `shot ${i} replays the footage just shown`);
+	}
 
 	// Swap the second shot's clip.
 	const shots = page.getByRole("list", { name: "Shots" }).getByRole("listitem");
@@ -182,6 +205,7 @@ async function tracks(page) {
 	await shot("08-scrubbed");
 
 	// --- Export and share
+	const finalState = await tracks(page);
 	await page.waitForTimeout(1200); // autosave
 	await page.getByRole("button", { name: "Export" }).click();
 	await shot("09-export-sheet");
@@ -235,6 +259,31 @@ async function tracks(page) {
 	assert(Math.abs(Number(probe.format.duration) - before.main.reduce((t, s) => Math.max(t, s.start + s.duration), 0)) < 0.5, "wrong length");
 	for (const second of [1, 6, 14]) {
 		execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", String(second), "-i", mp4, "-frames:v", "1", "-vf", "scale=360:-1", path.join(OUT_DIR, `${TAG}-frame-${second}s.png`)]);
+	}
+	// A crossfade in the export: frames before, in the middle of and after it.
+	// In the middle, the picture should sit between the two shots.
+	const fade = finalState.fades[0];
+	if (fade) {
+		const grab = (t, name) => {
+			const file = path.join(OUT_DIR, `${TAG}-fade-${name}.png`);
+			execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", t.toFixed(3), "-i", mp4, "-frames:v", "1", "-vf", "scale=90:160", file]);
+			return execFileSync("ffmpeg", ["-v", "error", "-i", file, "-f", "rawvideo", "-pix_fmt", "gray", "-"]);
+		};
+		const a = grab(fade.start - 0.15, "before");
+		const m = grab(fade.start + fade.duration / 2, "middle");
+		const b = grab(fade.start + fade.duration + 0.15, "after");
+		let apart = 0;
+		let offMix = 0;
+		for (let i = 0; i < a.length; i++) {
+			apart += Math.abs(a[i] - b[i]);
+			offMix += Math.abs(m[i] - (a[i] + b[i]) / 2);
+		}
+		result.fadeCheck = {
+			at: Number(fade.start.toFixed(2)),
+			shotsApart: Number((apart / a.length).toFixed(1)),
+			middleFromMix: Number((offMix / a.length).toFixed(1)),
+		};
+		assert(result.fadeCheck.middleFromMix < result.fadeCheck.shotsApart * 0.6, "the middle of the fade doesn't look like a mix of the two shots");
 	}
 	await page.getByRole("button", { name: "Done" }).click();
 

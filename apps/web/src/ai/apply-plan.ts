@@ -35,7 +35,8 @@ import {
 	TICKS_PER_SECOND,
 	ZERO_MEDIA_TIME,
 } from "@/wasm";
-import type { EditPlan } from "./schemas";
+import type { EditPlan, Shot as PlanShot } from "./schemas";
+import { setCrossfades, withMotion } from "./transitions";
 
 /** Every draft is 30 fps, whatever the clips were filmed at. */
 export const DRAFT_FPS: FrameRate = { numerator: 30, denominator: 1 };
@@ -140,6 +141,22 @@ export interface DraftTimelineInput {
 	fps?: FrameRate;
 	showCaptions?: boolean;
 	showTitle?: boolean;
+	/**
+	 * Which cuts crossfade. "auto": where no clip clearly fits either side,
+	 * and where a clip cuts to itself. Default "auto".
+	 */
+	crossfades?: "auto" | "all" | "none";
+	/** A slow zoom on every shot, alternating in and out. Default true. */
+	motion?: boolean;
+}
+
+/** True when the cut into `next` should be soft rather than a hard cut. */
+export function wantsCrossfade(previous: PlanShot, next: PlanShot): boolean {
+	return (
+		previous.matchType === "filler" ||
+		next.matchType === "filler" ||
+		previous.clipId === next.clipId
+	);
 }
 
 export type TextElementBuilder = (args: {
@@ -337,6 +354,8 @@ export function buildDraftTracks({
 	const voiceFrames = frameAt(input.voiceover.durationSec, fps);
 
 	const shots: (VideoElement | ImageElement)[] = [];
+	/** The plan shot behind each element, to decide its cuts. */
+	const planned: PlanShot[] = [];
 	for (const shot of plan.shots) {
 		const clip = clips.get(shot.clipId);
 		if (!clip) continue;
@@ -360,6 +379,7 @@ export function buildDraftTracks({
 			"transform.scaleY": scale,
 		};
 
+		planned.push(shot);
 		if (base.type === "image") {
 			shots.push({ ...base, id: generateUUID(), params });
 			continue;
@@ -504,18 +524,38 @@ export function buildDraftTracks({
 		});
 	}
 
-	return {
-		overlay,
-		main: {
-			...buildEmptyTrack({
-				id: mainTrack.id,
-				type: "video",
-				name: mainTrack.name,
-			}),
-			elements: shots,
+	const moving =
+		input.motion === false
+			? shots
+			: shots.map((shot, index) =>
+					withMotion(shot, index % 2 === 0 ? "in" : "out"),
+				);
+	const mode = input.crossfades ?? "auto";
+	const softCuts: number[] = [];
+	for (let index = 1; index < planned.length; index++) {
+		if (
+			mode === "all" ||
+			(mode === "auto" && wantsCrossfade(planned[index - 1], planned[index]))
+		)
+			softCuts.push(index);
+	}
+
+	return setCrossfades({
+		tracks: {
+			overlay,
+			main: {
+				...buildEmptyTrack({
+					id: mainTrack.id,
+					type: "video",
+					name: mainTrack.name,
+				}),
+				elements: moving,
+			},
+			audio: [voiceTrack],
 		},
-		audio: [voiceTrack],
-	};
+		cuts: softCuts,
+		fps,
+	});
 }
 
 // ---------------------------------------------------------------- command

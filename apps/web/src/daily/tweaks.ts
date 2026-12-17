@@ -13,6 +13,14 @@ import {
 	frameTicks,
 	type TextElementBuilder,
 } from "@/ai/apply-plan";
+import {
+	buildCrossfade,
+	crossfadeCuts,
+	motionOf,
+	refreshTransitions,
+	setCrossfades,
+	withMotion,
+} from "@/ai/transitions";
 import type { SubtitleStyleOverrides } from "@/subtitles/types";
 import type {
 	ImageElement,
@@ -42,8 +50,16 @@ function seconds(time: number): number {
 	return mediaTimeToSeconds({ time: time as MediaTime });
 }
 
-function withShots(tracks: SceneTracks, shots: Shot[]): SceneTracks {
-	return { ...tracks, main: { ...tracks.main, elements: shots } };
+/** New shots on the main track, with zooms and crossfades kept in step. */
+function withShots(
+	tracks: SceneTracks,
+	shots: Shot[],
+	fps: FrameRate = DRAFT_FPS,
+): SceneTracks {
+	return refreshTransitions({
+		tracks: { ...tracks, main: { ...tracks.main, elements: shots } },
+		fps,
+	});
 }
 
 /**
@@ -82,7 +98,7 @@ export function swapShotClip({
 
 	let next: Shot;
 	if (built.type === "image") {
-		next = { ...built, id: old.id, params };
+		next = withMotion({ ...built, id: old.id, params }, motionOf(old));
 	} else {
 		const sourceDuration = mediaTimeFromSeconds({
 			seconds: clip.durationSec ?? seconds(old.duration),
@@ -95,16 +111,19 @@ export function swapShotClip({
 		const trimStart = roundMediaTime({
 			time: Math.min(old.trimStart, sourceDuration - old.duration),
 		});
-		next = {
-			...built,
-			id: old.id,
-			trimStart,
-			trimEnd: roundMediaTime({
-				time: sourceDuration - trimStart - old.duration,
-			}),
-			sourceDuration,
-			params: { ...params, muted: true },
-		};
+		next = withMotion(
+			{
+				...built,
+				id: old.id,
+				trimStart,
+				trimEnd: roundMediaTime({
+					time: sourceDuration - trimStart - old.duration,
+				}),
+				sourceDuration,
+				params: { ...params, muted: true },
+			},
+			motionOf(old),
+		);
 	}
 	return {
 		tracks: withShots(
@@ -171,8 +190,47 @@ export function nudgeCut({
 			shots.map((shot, i) =>
 				i === index ? nextLeft : i === index + 1 ? nextRight : shot,
 			),
+			fps,
 		),
 	};
+}
+
+/** True when the cut into shot `index` crossfades. */
+export function hasFadeInto(tracks: SceneTracks, index: number): boolean {
+	return crossfadeCuts(tracks).has(index);
+}
+
+/**
+ * Turns the crossfade into shot `index` (from the shot before) on or off.
+ * Fails with a reason when neither clip has footage to spare for it.
+ */
+export function setFadeInto({
+	tracks,
+	index,
+	on,
+	fps = DRAFT_FPS,
+}: {
+	tracks: SceneTracks;
+	index: number;
+	on: boolean;
+	fps?: FrameRate;
+}): TweakResult {
+	const shots = tracks.main.elements;
+	if (index < 1 || index >= shots.length)
+		return { error: "There's no cut there." };
+	const cuts = crossfadeCuts(tracks);
+	if (on) {
+		if (!buildCrossfade({ shots, index, fps })) {
+			return {
+				error:
+					"These shots are too short, or their clips have no footage to spare, for a fade.",
+			};
+		}
+		cuts.add(index);
+	} else {
+		cuts.delete(index);
+	}
+	return { tracks: setCrossfades({ tracks, cuts, fps }) };
 }
 
 function styleForTrack(

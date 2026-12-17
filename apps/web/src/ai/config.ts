@@ -108,4 +108,37 @@ export const LOCAL_PLANNER = {
 	reusePenalty: 0.25,
 	/** Taken off the clip shown in the shot just before. */
 	repeatPenalty: 0.05,
+	/**
+	 * Taken off a clip that would come straight back with different footage
+	 * (a jump cut). Carrying on from where it stopped costs nothing.
+	 */
+	jumpCutPenalty: 0.3,
+	/** Longest run of one clip's continuous footage before a cut is forced. */
+	maxRunSec: 6,
+	/**
+	 * How much a pause counts when choosing where to cut: a cut moves away
+	 * from the ideal time for a longer pause, at this many seconds of
+	 * distance per second of pause.
+	 */
+	pauseWeight: 4,
+	/**
+	 * Stretches where no clip clearly fits are cut for flow instead of
+	 * meaning: longer shots, each clip played through in the order filmed,
+	 * and no clip back straight after itself.
+	 */
+	flow: {
+		targetShotSec: 4,
+		shotRangeSec: [2.5, 5.5] as [number, number],
+		snapToGapSec: 1.2,
+		/** How much the weak match scores still count, against freshness. */
+		shareWeight: 0.3,
+		/** Added for footage not shown yet. */
+		freshBonus: 0.5,
+		/** Taken off the clip shown two shots back (A-B-A). */
+		returnPenalty: 0.3,
+		/** Taken off per share of a clip's footage already used. */
+		usedPenalty: 0.2,
+		/** Taken off a clip that clearly fits a sentence still to come. */
+		reservePenalty: 0.4,
+	},
 };

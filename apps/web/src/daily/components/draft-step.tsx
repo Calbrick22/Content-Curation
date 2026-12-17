@@ -17,6 +17,7 @@ import {
 	hasTimelineTweaks,
 	isDraftCurrent,
 } from "../day-session";
+import { footageTip, matchSummary, storyboard } from "../draft-summary";
 import type { DayRecord } from "../types";
 
 type Blocked = { reason: "locked" | "not-configured"; message: string } | null;
@@ -150,6 +151,16 @@ export function DraftStep({
 	const draft = day?.draft ?? null;
 	const stale = draft && day ? !isDraftCurrent({ day, clips }) : false;
 	const clipNames = new Map(clips.map((clip) => [clip.id, clip.name]));
+	const tip =
+		draft && day?.voiceover
+			? footageTip({
+					clips: clips.map((clip) => ({
+						type: clip.type,
+						durationSec: clip.duration,
+					})),
+					voiceoverSec: day.voiceover.durationSec,
+				})
+			: null;
 
 	return (
 		<div className="flex flex-col gap-3">
@@ -312,45 +323,61 @@ export function DraftStep({
 								Why: {draft.plan.rejectedBecause[0]}
 							</p>
 						)}
-					{draft.notes?.some((note) => note.unsure) && (
-						<div className="text-xs" data-testid="draft-unsure">
-							<p className="font-medium">
-								No clear match for{" "}
-								{draft.notes.filter((note) => note.unsure).length} of{" "}
-								{draft.notes.length} sentences. Check these first:
-							</p>
-							<ul className="text-muted-foreground mt-1 list-disc pl-4">
-								{draft.notes
-									.filter((note) => note.unsure)
-									.map((note) => (
-										<li key={note.startSec}>
-											"{note.text}" → {clipNames.get(note.clipId ?? "") ?? "?"}
-										</li>
-									))}
-							</ul>
-						</div>
+					{draft.notes && draft.notes.length > 0 && (
+						<p className="text-sm" data-testid="draft-matches">
+							{matchSummary(draft.notes)}
+						</p>
+					)}
+					{tip && (
+						<p
+							className="text-muted-foreground text-xs"
+							data-testid="footage-tip"
+						>
+							{tip}
+						</p>
 					)}
 					{draft.notices.length > 0 && (
 						<p className="text-muted-foreground text-xs">
 							Not described: {draft.notices.join("; ")}
 						</p>
 					)}
-					<ol className="flex flex-col gap-2" aria-label="Shots">
-						{draft.plan.shots.map((shot, index) => (
-							<li key={`${shot.vStartSec}-${index}`} className="text-sm">
-								<span className="text-muted-foreground tabular-nums">
-									{clock(shot.vStartSec)}-{clock(shot.vEndSec)}
-								</span>{" "}
-								<span className="font-medium">
-									{clipNames.get(shot.clipId) ?? "missing clip"}
-								</span>{" "}
-								<span className="text-muted-foreground text-xs">
-									({shot.matchType})
-								</span>
-								<p className="text-muted-foreground text-xs">{shot.reason}</p>
-							</li>
-						))}
-					</ol>
+					<details className="text-sm">
+						<summary className="text-muted-foreground cursor-pointer text-xs">
+							See the {draft.plan.shots.length} shots
+						</summary>
+						<ol className="mt-2 flex flex-col gap-2" aria-label="Shots">
+							{storyboard(draft.plan.shots).map((row) => (
+								<li key={row.startSec} className="text-sm">
+									<span className="text-muted-foreground tabular-nums">
+										{clock(row.startSec)}-{clock(row.endSec)}
+									</span>{" "}
+									{row.kind === "match" ? (
+										<>
+											<span className="font-medium">
+												{clipNames.get(row.clipId) ?? "missing clip"}
+											</span>
+											<span className="text-muted-foreground text-xs">
+												{" "}
+												fits what you say
+											</span>
+										</>
+									) : (
+										<>
+											<span className="font-medium">
+												{row.clipIds
+													.map((id) => clipNames.get(id) ?? "missing clip")
+													.join(", ")}
+											</span>
+											<span className="text-muted-foreground text-xs">
+												{" "}
+												flowing, with soft fades
+											</span>
+										</>
+									)}
+								</li>
+							))}
+						</ol>
+					</details>
 				</div>
 			)}
 

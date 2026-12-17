@@ -88,12 +88,13 @@ function assert(condition, message) {
 	result.progressSeen = [...progress];
 	result.summary = await page.getByTestId("draft-summary").innerText();
 	assert(/On-device draft/.test(result.summary), result.summary);
+	await page.getByText(/^See the \d+ shots$/).click();
 	result.shots = await page
 		.getByRole("list", { name: "Shots" })
 		.getByRole("listitem")
 		.allInnerTexts();
-	result.unsure = await page
-		.getByTestId("draft-unsure")
+	result.matches = await page
+		.getByTestId("draft-matches")
 		.innerText()
 		.catch(() => null);
 	await shot("1-draft");

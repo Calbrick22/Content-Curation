@@ -1,13 +1,7 @@
 import { LOCAL_PLANNER, RENDER_CONSTRAINTS, TIME_EPSILON_SEC } from "../config";
-import {
-	gapCutPoints,
-	groupSentences,
-	round3,
-	type Sentence,
-	sortedWords,
-} from "../cuts";
+import { groupSentences, round3, type Sentence, sortedWords } from "../cuts";
 import { usableWindows } from "../fallback";
-import type { EditPlanOutput, MatchType, Shot } from "../schemas";
+import type { EditPlanOutput, MatchType, Shot, TimedWord } from "../schemas";
 import type { PlanContext } from "../validate";
 import {
 	type ClipEmbeddings,
@@ -20,6 +14,11 @@ import {
  * voiceover is cut on pauses, each stretch shows the clip that fits what is
  * being said, and footage isn't repeated while there's unseen footage that
  * fits about as well.
+ *
+ * Where no clip clearly fits, meaning gives way to flow: longer shots, each
+ * clip played on from where it stopped, and no clip straight back after
+ * itself. A clip that follows itself carries on from where it stopped, so
+ * the two shots join into one instead of jumping.
  */
 
 /** What the planner decided for one sentence, for the draft card. */
@@ -133,17 +132,63 @@ function sentenceSpans(
 	return spans;
 }
 
+/** A place the voiceover can be cut: between two words. */
+export interface CutPoint {
+	timeSec: number;
+	/** Silence between the words, in seconds. */
+	pauseSec: number;
+}
+
+/** Pacing for one stretch: shot lengths and how far a cut may move. */
+interface Pacing {
+	targetShotSec: number;
+	shotRangeSec: [number, number];
+	snapToGapSec: number;
+}
+
+/** A comma or similar reads as a pause even when the words run together. */
+const CLAUSE_END = /[,;:\u2014-]["')\]]*$/;
+
 /**
- * Cut points inside one stretch, on gaps between words, each shot between
- * `shotMin` and `shotMax` long where the words allow.
+ * Every place a cut can go, with how long the pause there is. A comma counts
+ * as a short pause, so a cut lands between phrases rather than inside one.
+ */
+export function cutPoints(words: TimedWord[], durationSec: number): CutPoint[] {
+	const points: CutPoint[] = [
+		{ timeSec: 0, pauseSec: 1 },
+		{ timeSec: durationSec, pauseSec: 1 },
+	];
+	for (let index = 0; index < words.length - 1; index++) {
+		const word = words[index];
+		const next = words[index + 1];
+		const pause = Math.max(0, next.start - word.end);
+		points.push({
+			timeSec: (word.end + next.start) / 2,
+			pauseSec: pause + (CLAUSE_END.test(word.text.trim()) ? 0.15 : 0),
+		});
+	}
+	const last = words[words.length - 1];
+	if (last && last.end < durationSec) {
+		points.push({ timeSec: last.end, pauseSec: durationSec - last.end });
+	}
+	return points
+		.filter((point) => point.timeSec >= 0 && point.timeSec <= durationSec)
+		.sort((a, b) => a.timeSec - b.timeSec);
+}
+
+/**
+ * Cut points inside one stretch, on gaps between words, each shot within the
+ * pacing's range where the words allow. Near each ideal cut, the longest
+ * pause wins unless it is much further away.
  */
 function cutSpan(
 	start: number,
 	end: number,
-	gaps: number[],
+	points: CutPoint[],
 	shotMax: number,
+	pacing: Pacing,
 ): number[] {
-	const [low, high] = LOCAL_PLANNER.shotRangeSec;
+	const [low, high] = pacing.shotRangeSec;
 	const max = Math.max(Math.min(high, shotMax), 0.1);
 	const min = Math.min(low, max);
 	const length = end - start;
@@ -152,28 +197,34 @@ function cutSpan(
 	// Even shots near the target length, then each cut moved to a nearby gap.
 	const count = Math.max(
 		Math.ceil(length / max),
-		Math.round(length / LOCAL_PLANNER.targetShotSec),
+		Math.round(length / pacing.targetShotSec),
 	);
 	const cuts = [start];
 	const minShot = RENDER_CONSTRAINTS.minShotSec;
 	for (let k = 1; k < count; k++) {
-		const ideal = start + (length * k) / count;
 		const previous = cuts[cuts.length - 1];
+		// Spread what's left evenly, so one long pause early on doesn't
+		// squeeze the shots after it.
+		const ideal = previous + (end - previous) / (count - k + 1);
 		const earliest = previous + Math.min(min, (end - previous) / 2);
 		const latest = Math.min(previous + max, end - minShot);
 		if (latest <= earliest) break;
-		const nearby = gaps.filter(
-			(point) =>
-				point >= earliest &&
-				point <= latest &&
-				Math.abs(point - ideal) <= LOCAL_PLANNER.snapToGapSec,
+		let best: CutPoint | null = null;
+		let bestScore = Number.NEGATIVE_INFINITY;
+		for (const point of points) {
+			if (point.timeSec < earliest || point.timeSec > latest) continue;
+			const distance = Math.abs(point.timeSec - ideal);
+			if (distance > pacing.snapToGapSec) continue;
+			const score =
+				Math.min(point.pauseSec, 1) * LOCAL_PLANNER.pauseWeight - distance;
+			if (score > bestScore) {
+				bestScore = score;
+				best = point;
+			}
+		}
+		cuts.push(
+			best ? best.timeSec : Math.min(Math.max(ideal, earliest), latest),
 		);
-		const cut = nearby.length
-			? nearby.reduce((best, point) =>
-					Math.abs(point - ideal) < Math.abs(best - ideal) ? point : best,
-				)
-			: Math.min(Math.max(ideal, earliest), latest);
-		cuts.push(cut);
 	}
 	// The last shot must fit too; if not, add a cut in the middle of it.
 	while (end - cuts[cuts.length - 1] > max + TIME_EPSILON_SEC) {
@@ -266,9 +317,19 @@ export function buildLocalPlan({
 	}
 
 	const duration = context.transcript.durationSec;
-	const gaps = gapCutPoints(sortedWords(context.transcript.words), duration);
+	const points = cutPoints(sortedWords(context.transcript.words), duration);
 	const longestClip = Math.max(...usable.map((clip) => clip.durationSec));
+	// Flow shots stay short enough for most clips to fill one.
+	const lengths = usable.map((clip) => clip.durationSec).sort((a, b) => a - b);
+	const medianClip = lengths[Math.floor((lengths.length - 1) / 2)];
+	const flowMax = Math.max(
+		LOCAL_PLANNER.flow.shotRangeSec[0],
+		Math.min(LOCAL_PLANNER.flow.shotRangeSec[1], medianClip),
+	);
 	const spans = sentenceSpans(sentences, fits, usable, duration);
+	const order = new Map(
+		context.catalog.map((clip, index) => [clip.clipId, index]),
+	);
 
 	const fresh = new Map(
 		usable.map((clip) => {
@@ -281,11 +342,68 @@ export function buildLocalPlan({
 			];
 		}),
 	);
+	const freshTotal = new Map(
+		usable.map((clip) => [
+			clip.clipId,
+			totalLength(fresh.get(clip.clipId) ?? []),
+		]),
+	);
+	/** Where each clip last stopped, to carry on from there. */
+	const cursor = new Map<string, number>();
 	const shots: Shot[] = [];
 	const notes: SentenceNote[] = [];
 
-	for (const span of spans) {
-		const cuts = cutSpan(span.start, span.end, gaps, longestClip);
+	for (let spanIndex = 0; spanIndex < spans.length; spanIndex++) {
+		const span = spans[spanIndex];
+		if (span.unsure) {
+			// Unsure stretches next to each other are cut as one, for flow.
+			const group = [span];
+			while (spans[spanIndex + 1]?.unsure) group.push(spans[++spanIndex]);
+			// Clips that clearly fit a later sentence are kept for it.
+			const reserved = new Set(
+				spans
+					.slice(spanIndex + 1)
+					.filter((later) => !later.unsure)
+					.map((later) => topClipOf(later))
+					.filter((id): id is string => id !== null),
+			);
+			planFlowStretch({
+				spans: group,
+				reserved,
+				clips: usable,
+				points,
+				flowMax,
+				order,
+				fresh,
+				freshTotal,
+				cursor,
+				shots,
+			});
+			for (const member of group) {
+				const text = member.sentences.map((s) => s.text).join(" ");
+				const middle = (member.start + member.end) / 2;
+				const onScreen =
+					shots.find(
+						(shot) => shot.vStartSec <= middle && shot.vEndSec > middle,
+					)?.clipId ?? null;
+				notes.push({
+					text,
+					startSec: round3(member.start),
+					endSec: round3(member.end),
+					clipId: onScreen,
+					share: round3(member.shares.get(onScreen ?? "") ?? 0),
+					unsure: true,
+				});
+			}
+			continue;
+		}
+		const cuts = cutSpan(
+			span.start,
+			span.end,
+			points,
+			longestClip,
+			LOCAL_PLANNER,
+		);
 		const ranked = [...span.shares.entries()].sort((a, b) => b[1] - a[1]);
 		const topClip = ranked[0]?.[0] ?? null;
 		const text = span.sentences.map((s) => s.text).join(" ");
@@ -293,7 +411,7 @@ export function buildLocalPlan({
 
 		for (let i = 0; i < cuts.length - 1; i++) {
 			const length = cuts[i + 1] - cuts[i];
-			const previous = shots[shots.length - 1]?.clipId;
+			const previous = shots[shots.length - 1];
 			let choice: {
 				clip: ClipEmbeddings;
 				value: number;
@@ -304,27 +422,66 @@ export function buildLocalPlan({
 			for (const clip of usable) {
 				if (clip.durationSec < length - TIME_EPSILON_SEC) continue;
 				const share = span.shares.get(clip.clipId) ?? 0;
-				const frameFit = span.frameFit.get(clip.clipId) ?? [];
-				const freshIn = placeIn(
-					fresh.get(clip.clipId) ?? [],
-					length,
-					clip,
-					frameFit,
-				);
-				const isFresh = freshIn !== null;
-				const sourceIn =
-					freshIn ??
-					placeIn(
-						[{ startSec: 0, endSec: clip.durationSec }],
+				const windows = fresh.get(clip.clipId) ?? [];
+				const followsItself = previous?.clipId === clip.clipId;
+
+				// A clip right after itself carries on where it stopped, if the
+				// joined shot isn't too long; otherwise it would jump.
+				const run = followsItself ? runLength(shots, clip.clipId) : 0;
+				const carryOn =
+					followsItself &&
+					run + length <= LOCAL_PLANNER.maxRunSec + TIME_EPSILON_SEC &&
+					previous.sourceOutSec + length <= clip.durationSec + TIME_EPSILON_SEC
+						? previous.sourceOutSec
+						: null;
+
+				// When it can't carry on, skip ahead so the cut reads as time
+				// passing rather than a stutter.
+				const jumpSkip = 1.5;
+				const searchIn =
+					followsItself && carryOn === null
+						? takeFrom(
+								windows,
+								previous.sourceOutSec,
+								previous.sourceOutSec + jumpSkip,
+							)
+						: windows;
+				let sourceIn: number | null = carryOn;
+				let isFresh =
+					carryOn !== null && covers(windows, carryOn, carryOn + length);
+				if (sourceIn === null) {
+					const freshIn = placeIn(
+						searchIn,
 						length,
 						clip,
-						frameFit,
-					) ??
-					0;
+						span.frameFit.get(clip.clipId) ?? [],
+					);
+					isFresh = freshIn !== null;
+					sourceIn =
+						freshIn ??
+						placeIn(
+							[{ startSec: 0, endSec: clip.durationSec }],
+							length,
+							clip,
+							span.frameFit.get(clip.clipId) ?? [],
+						) ??
+						0;
+				}
+
+				const jumps = followsItself && carryOn === null;
+				// Straight after itself with footage already seen would replay
+				// what was just on screen: a stutter, never worth it.
+				const stutters = jumps && !isFresh;
 				const value =
 					share -
 					(isFresh ? 0 : LOCAL_PLANNER.reusePenalty) -
-					(clip.clipId === previous ? LOCAL_PLANNER.repeatPenalty : 0);
+					(followsItself
+						? stutters
+							? 1
+							: jumps
+								? LOCAL_PLANNER.jumpCutPenalty
+								: LOCAL_PLANNER.repeatPenalty
+						: 0);
 				if (!choice || value > choice.value) {
 					choice = { clip, value, sourceIn, isFresh };
 				}
@@ -337,13 +494,11 @@ export function buildLocalPlan({
 				clip.clipId,
 				takeFrom(fresh.get(clip.clipId) ?? [], sourceIn, sourceOut),
 			);
+			cursor.set(clip.clipId, sourceOut);
 			spanClip ??= clip.clipId;
 			const share = span.shares.get(clip.clipId) ?? 0;
-			const matchType: MatchType = span.unsure
-				? "filler"
-				: clip.clipId === topClip
-					? "literal"
-					: "thematic";
+			const matchType: MatchType =
+				clip.clipId === topClip ? "literal" : "thematic";
 			shots.push({
 				vStartSec: round3(cuts[i]),
 				vEndSec: round3(cuts[i + 1]),
@@ -351,9 +506,7 @@ export function buildLocalPlan({
 				sourceInSec: round3(sourceIn),
 				sourceOutSec: round3(sourceOut),
 				matchType,
-				reason: span.unsure
-					? `No clip clearly fits "${shorten(text)}"; picked by the sentences around it.`
-					: `On-device match ${Math.round(share * 100)}% for "${shorten(text)}".`,
+				reason: `On-device match ${Math.round(share * 100)}% for "${shorten(text)}".`,
 			});
 		}
 
@@ -363,14 +516,270 @@ export function buildLocalPlan({
 			endSec: round3(span.end),
 			clipId: spanClip,
 			share: round3(span.shares.get(spanClip ?? "") ?? 0),
-			unsure: span.unsure,
+			unsure: false,
 		});
 	}
 
 	for (let i = 1; i < shots.length; i++) {
 		shots[i].vStartSec = shots[i - 1].vEndSec;
 	}
-	return { plan: { title: "", shots, overlays: [] }, notes };
+	return {
+		plan: { title: "", shots: joinContinuousShots(shots), overlays: [] },
+		notes,
+	};
+}
+
+interface FlowState {
+	spans: Span[];
+	reserved: Set<string>;
+	clips: ClipEmbeddings[];
+	points: CutPoint[];
+	flowMax: number;
+	order: Map<string, number>;
+	fresh: Map<string, Window[]>;
+	freshTotal: Map<string, number>;
+	cursor: Map<string, number>;
+	shots: Shot[];
+}
+
+/**
+ * Plans a stretch where no clip clearly fits. Clip first, then length: the
+ * next clip is the one with the most unseen footage that wasn't just on
+ * screen, and its shot ends on the best pause its footage can reach.
+ */
+function planFlowStretch(state: FlowState): void {
+	const {
+		spans,
+		reserved,
+		clips,
+		points,
+		flowMax,
+		order,
+		fresh,
+		freshTotal,
+		cursor,
+	} = state;
+	const { shots } = state;
+	const flow = LOCAL_PLANNER.flow;
+	const end = spans[spans.length - 1].end;
+	let t = spans[0].start;
+	const text = shorten(
+		spans.map((span) => span.sentences.map((s) => s.text).join(" ")).join(" "),
+	);
+
+	while (end - t > TIME_EPSILON_SEC) {
+		const span =
+			spans.find((s) => t >= s.start - TIME_EPSILON_SEC && t < s.end) ??
+			spans[spans.length - 1];
+		const remaining = end - t;
+		const need = Math.min(flow.shotRangeSec[0], remaining);
+		const previous = shots[shots.length - 1];
+		const beforePrevious = shots[shots.length - 2];
+
+		let choice: {
+			clip: ClipEmbeddings;
+			value: number;
+			sourceIn: number;
+			available: number;
+			isFresh: boolean;
+		} | null = null;
+		for (const clip of clips) {
+			const windows = fresh.get(clip.clipId) ?? [];
+			const at = cursor.get(clip.clipId) ?? 0;
+			const unseen = freshFrom(windows, at, need);
+			let sourceIn: number;
+			let available: number;
+			if (unseen) {
+				sourceIn = unseen.from;
+				available = unseen.length;
+			} else {
+				sourceIn = reuseFrom(at, need, clip.durationSec);
+				available = clip.durationSec - sourceIn;
+			}
+			// Too short to hold a shot here at all.
+			if (available < Math.min(need, RENDER_CONSTRAINTS.minShotSec * 2))
+				continue;
+			const total = freshTotal.get(clip.clipId) ?? 0;
+			const used = total > 0 ? 1 - totalLength(windows) / total : 1;
+			const share = span.shares.get(clip.clipId) ?? 0;
+			const value =
+				share * flow.shareWeight +
+				(unseen ? flow.freshBonus : 0) -
+				used * flow.usedPenalty -
+				(previous?.clipId === clip.clipId ? 1 : 0) -
+				(beforePrevious?.clipId === clip.clipId ? flow.returnPenalty : 0) -
+				(reserved.has(clip.clipId) ? flow.reservePenalty : 0) -
+				// A clip that can't fill a normal shot is a last resort.
+				(available < need - TIME_EPSILON_SEC ? 0.2 : 0) -
+				// Ties go to the clip filmed first.
+				(order.get(clip.clipId) ?? 0) * 1e-4;
+			if (!choice || value > choice.value) {
+				choice = { clip, value, sourceIn, available, isFresh: !!unseen };
+			}
+		}
+		if (!choice) {
+			// Nothing can fill it: stretch the last shot if it has footage left.
+			if (previous) previous.vEndSec = round3(end);
+			break;
+		}
+
+		const cut = flowCut(t, end, Math.min(flowMax, choice.available), points);
+		const { clip, sourceIn } = choice;
+		const length = cut - t;
+		const sourceOut = sourceIn + length;
+		fresh.set(
+			clip.clipId,
+			takeFrom(fresh.get(clip.clipId) ?? [], sourceIn, sourceOut),
+		);
+		cursor.set(clip.clipId, sourceOut);
+		shots.push({
+			vStartSec: round3(t),
+			vEndSec: round3(cut),
+			clipId: clip.clipId,
+			sourceInSec: round3(sourceIn),
+			sourceOutSec: round3(sourceOut),
+			matchType: "filler",
+			reason: `Keeps the video moving: no clip clearly shows "${text}".`,
+		});
+		t = cut;
+	}
+}
+
+/** Where a flow shot starting at `t` ends: on a pause, near the target. */
+function flowCut(
+	t: number,
+	end: number,
+	longest: number,
+	points: CutPoint[],
+): number {
+	const flow = LOCAL_PLANNER.flow;
+	const remaining = end - t;
+	const hi = Math.min(longest, remaining);
+	if (remaining <= hi + TIME_EPSILON_SEC) return end;
+	const lo = Math.min(flow.shotRangeSec[0], hi);
+	// Don't leave a stub: if a full shot would leave less than a short one,
+	// split what's left in two.
+	let ideal = t + Math.min(flow.targetShotSec, hi);
+	if (end - ideal < lo) ideal = t + Math.min(remaining / 2, hi);
+	let best: CutPoint | null = null;
+	let bestScore = Number.NEGATIVE_INFINITY;
+	for (const point of points) {
+		if (point.timeSec < t + lo - TIME_EPSILON_SEC) continue;
+		if (point.timeSec > t + hi + TIME_EPSILON_SEC) break;
+		if (end - point.timeSec < RENDER_CONSTRAINTS.minShotSec) continue;
+		const distance = Math.abs(point.timeSec - ideal);
+		if (distance > flow.snapToGapSec) continue;
+		const score =
+			Math.min(point.pauseSec, 1) * LOCAL_PLANNER.pauseWeight - distance;
+		if (score > bestScore) {
+			bestScore = score;
+			best = point;
+		}
+	}
+	return best ? best.timeSec : Math.min(Math.max(ideal, t + lo), t + hi);
+}
+
+/**
+ * Unseen footage to play next, in filmed order: on from `cursor` if at least
+ * `need` seconds are there, else the longest unseen window that has them.
+ */
+function freshFrom(
+	windows: Window[],
+	cursor: number,
+	need: number,
+): { from: number; length: number } | null {
+	const sorted = [...windows].sort((a, b) => a.startSec - b.startSec);
+	for (const window of sorted) {
+		const from = Math.max(window.startSec, cursor);
+		if (window.endSec - from >= need - TIME_EPSILON_SEC)
+			return { from, length: window.endSec - from };
+	}
+	let best: { from: number; length: number } | null = null;
+	for (const window of sorted) {
+		const length = window.endSec - window.startSec;
+		if (length >= need - TIME_EPSILON_SEC && (!best || length > best.length))
+			best = { from: window.startSec, length };
+	}
+	return best;
+}
+
+function topClipOf(span: Span): string | null {
+	let best: string | null = null;
+	let bestShare = Number.NEGATIVE_INFINITY;
+	for (const [clipId, share] of span.shares) {
+		if (share > bestShare) {
+			bestShare = share;
+			best = clipId;
+		}
+	}
+	return best;
+}
+
+function totalLength(windows: Window[]): number {
+	return windows.reduce((sum, w) => sum + (w.endSec - w.startSec), 0);
+}
+
+/** True when [from, to] lies inside one window. */
+function covers(windows: Window[], from: number, to: number): boolean {
+	return windows.some(
+		(w) =>
+			w.startSec <= from + TIME_EPSILON_SEC &&
+			w.endSec >= to - TIME_EPSILON_SEC,
+	);
+}
+
+/** Footage seen before, played on from where the clip last stopped. */
+function reuseFrom(
+	cursor: number,
+	length: number,
+	durationSec: number,
+): number {
+	return cursor + length <= durationSec + TIME_EPSILON_SEC ? cursor : 0;
+}
+
+/** Seconds of continuous footage the last shots of this clip already run. */
+function runLength(shots: Shot[], clipId: string): number {
+	let total = 0;
+	for (let i = shots.length - 1; i >= 0; i--) {
+		const shot = shots[i];
+		if (shot.clipId !== clipId) break;
+		total += shot.vEndSec - shot.vStartSec;
+		const before = shots[i - 1];
+		if (
+			!before ||
+			before.clipId !== clipId ||
+			Math.abs(before.sourceOutSec - shot.sourceInSec) > 0.01
+		)
+			break;
+	}
+	return total;
+}
+
+/**
+ * Shots of the same clip where the footage carries straight on are one shot
+ * on screen, so they become one shot in the plan.
+ */
+export function joinContinuousShots(shots: Shot[]): Shot[] {
+	const out: Shot[] = [];
+	for (const shot of shots) {
+		const last = out[out.length - 1];
+		if (
+			last &&
+			last.clipId === shot.clipId &&
+			Math.abs(last.sourceOutSec - shot.sourceInSec) <= 0.01 &&
+			Math.abs(last.vEndSec - shot.vStartSec) <= 0.01 &&
+			shot.vEndSec - last.vStartSec <=
+				LOCAL_PLANNER.maxRunSec + TIME_EPSILON_SEC
+		) {
+			last.vEndSec = shot.vEndSec;
+			last.sourceOutSec = round3(
+				last.sourceInSec + (last.vEndSec - last.vStartSec),
+			);
+			continue;
+		}
+		out.push({ ...shot });
+	}
+	return out;
 }
 
 function shorten(text: string): string {

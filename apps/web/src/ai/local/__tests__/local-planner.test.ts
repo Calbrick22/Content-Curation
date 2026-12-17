@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { LOCAL_PLANNER } from "@/ai/config";
 import { clip, standardContext, transcript } from "@/ai/__tests__/helpers";
 import { errorsOnly, validateEditPlan, type PlanContext } from "@/ai/validate";
+import { isMidWord, sortedWords } from "@/ai/cuts";
 import { buildLocalPlan, transcriptSentences } from "../local-planner";
 import {
 	type ClipEmbeddings,
@@ -166,7 +167,7 @@ describe("buildLocalPlan", () => {
 		expect(plan.shots[0].sourceInSec).toBeGreaterThanOrEqual(3);
 	});
 
-	test("long sentences are split into several shots of fresh footage", () => {
+	test("one clip that fits a long sentence plays on, then skips ahead", () => {
 		const text =
 			"I spent the whole afternoon at the climbing wall working on the same purple problem again and again until my fingers gave up completely.";
 		const context: PlanContext = {
@@ -178,25 +179,20 @@ describe("buildLocalPlan", () => {
 			[steadyClip("climb", 20, 0), steadyClip("coffee", 5, 1)],
 			[0],
 		);
-		expect(plan.shots.length).toBeGreaterThan(2);
+		expect(plan.shots.length).toBeGreaterThanOrEqual(2);
 		expect(new Set(plan.shots.map((shot) => shot.clipId))).toEqual(
 			new Set(["climb"]),
 		);
-		// No footage shown twice.
-		const sorted = [...plan.shots].sort(
-			(a, b) => a.sourceInSec - b.sourceInSec,
-		);
-		for (let i = 1; i < sorted.length; i++) {
-			expect(sorted[i].sourceInSec).toBeGreaterThanOrEqual(
-				sorted[i - 1].sourceOutSec - 0.001,
+		// No footage shown twice, and each cut moves on in time.
+		for (let i = 1; i < plan.shots.length; i++) {
+			expect(plan.shots[i].sourceInSec).toBeGreaterThan(
+				plan.shots[i - 1].sourceOutSec + 0.5,
 			);
 		}
 		for (const shot of plan.shots) {
-			const length = shot.vEndSec - shot.vStartSec;
-			expect(length).toBeGreaterThanOrEqual(
-				LOCAL_PLANNER.shotRangeSec[0] - 0.6,
+			expect(shot.vEndSec - shot.vStartSec).toBeLessThanOrEqual(
+				LOCAL_PLANNER.maxRunSec + 0.001,
 			);
-			expect(length).toBeLessThanOrEqual(LOCAL_PLANNER.shotRangeSec[1] + 0.001);
 		}
 		expect(errorsOnly(validateEditPlan(plan, context))).toEqual([]);
 	});
@@ -220,5 +216,126 @@ describe("buildLocalPlan", () => {
 	test("returns null when there is nothing to plan with", () => {
 		const context = standardContext();
 		expect(buildLocalPlan({ context, clips: [], fits: [] })).toBeNull();
+	});
+
+	describe("when nothing clearly fits", () => {
+		// Like a first real test: a long talky sentence, few clips, one long.
+		const text =
+			"So today I had an idea whilst I was out running. The concept is simple. Use AI to take the boring monotonous parts of online content creation, and use AI to automate it, and to help document my journey through my career in AI, my hobbies and a bit of personal growth as well.";
+		const context: PlanContext = {
+			transcript: transcript(text),
+			catalog: [
+				clip("a", 4),
+				clip("long", 25),
+				clip("b", 6),
+				clip("c", 5),
+				clip("d", 3),
+			],
+		};
+		const clips = [
+			steadyClip("a", 4, 0),
+			steadyClip("long", 25, 1),
+			steadyClip("b", 6, 2),
+			steadyClip("c", 5, 3),
+			steadyClip("d", 3, 0),
+		];
+		// Every sentence sits halfway between everything: no clear match.
+		const vague = normalize([1, 1, 1, 1]);
+		const fits = fitSentences([vague, vague, vague], clips, OPTIONS);
+		const result = buildLocalPlan({ context, clips, fits });
+		if (!result) throw new Error("no plan");
+		const { plan, notes } = result;
+
+		test("the sentences are unsure and the plan is valid", () => {
+			expect(notes.every((note) => note.unsure)).toBe(true);
+			expect(errorsOnly(validateEditPlan(plan, context))).toEqual([]);
+		});
+
+		test("no clip comes straight back after itself", () => {
+			for (let i = 1; i < plan.shots.length; i++) {
+				expect(plan.shots[i].clipId).not.toBe(plan.shots[i - 1].clipId);
+			}
+		});
+
+		test("no A-B-A back and forth", () => {
+			for (let i = 2; i < plan.shots.length; i++) {
+				expect(plan.shots[i].clipId).not.toBe(plan.shots[i - 2].clipId);
+			}
+		});
+
+		test("shots are longer than when a clip clearly fits", () => {
+			const lengths = plan.shots.map((s) => s.vEndSec - s.vStartSec);
+			const average = lengths.reduce((a, b) => a + b, 0) / lengths.length;
+			expect(average).toBeGreaterThanOrEqual(2.5);
+			// The last shot can be a short tail; the rest hold for a while.
+			for (const length of lengths.slice(0, -1)) {
+				expect(length).toBeGreaterThanOrEqual(
+					LOCAL_PLANNER.flow.shotRangeSec[0] - 0.6,
+				);
+			}
+		});
+
+		test("every clip is used before any footage repeats", () => {
+			const used = new Set<string>();
+			for (const shot of plan.shots) {
+				used.add(shot.clipId);
+				if (used.size === clips.length) break;
+			}
+			expect(used.size).toBe(clips.length);
+			const shown = new Map<string, [number, number][]>();
+			for (const shot of plan.shots) {
+				const seen = shown.get(shot.clipId) ?? [];
+				const repeats = seen.some(
+					([from, to]) =>
+						shot.sourceInSec < to - 0.01 && shot.sourceOutSec > from + 0.01,
+				);
+				if (repeats) {
+					// Only once a clip has nothing unseen left.
+					const total = seen.reduce((sum, [f, t]) => sum + (t - f), 0);
+					const duration = clips.find((c) => c.clipId === shot.clipId)
+						?.durationSec as number;
+					expect(duration - total).toBeLessThan(
+						shot.sourceOutSec - shot.sourceInSec,
+					);
+				}
+				seen.push([shot.sourceInSec, shot.sourceOutSec]);
+				shown.set(shot.clipId, seen);
+			}
+		});
+
+		test("cuts fall between words", () => {
+			const words = sortedWords(context.transcript.words);
+			for (const shot of plan.shots.slice(1)) {
+				expect(isMidWord(words, shot.vStartSec)).toBe(false);
+			}
+		});
+	});
+
+	test("a cut moves to a nearby sentence end rather than a word gap", () => {
+		// Two sentences, the first ending about 3.5 s in; ideal cuts are at 4 s.
+		const context: PlanContext = {
+			transcript: transcript(
+				"I went out for a long run by the river. Then I came home and sat down to write it all up properly tonight.",
+			),
+			catalog: [clip("a", 8), clip("b", 8), clip("c", 8)],
+		};
+		const clips = [
+			steadyClip("a", 8, 0),
+			steadyClip("b", 8, 1),
+			steadyClip("c", 8, 2),
+		];
+		const vague = normalize([1, 1, 1, 1]);
+		const fits = fitSentences([vague, vague], clips, OPTIONS);
+		const result = buildLocalPlan({ context, clips, fits });
+		if (!result) throw new Error("no plan");
+		const words = sortedWords(context.transcript.words);
+		const sentenceEnd = words.find((w) => w.text === "river.") as {
+			end: number;
+		};
+		expect(
+			result.plan.shots.some(
+				(shot) => Math.abs(shot.vStartSec - (sentenceEnd.end + 0.25)) < 0.01,
+			),
+		).toBe(true);
 	});
 });

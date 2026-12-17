@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T16:59:55.435Z",
+ "at": "2026-12-17T18:22:43.241Z",
  "planner": "local",
  "catalog": "labels",
  "model": "Xenova/clip-vit-base-patch32",
@@ -18,14 +18,30 @@
   "unsureShare": 0.35,
   "unsureMargin": 0.1,
   "reusePenalty": 0.25,
-  "repeatPenalty": 0.05
+  "repeatPenalty": 0.05,
+  "jumpCutPenalty": 0.3,
+  "maxRunSec": 6,
+  "pauseWeight": 4,
+  "flow": {
+   "targetShotSec": 4,
+   "shotRangeSec": [
+    2.5,
+    5.5
+   ],
+   "snapToGapSec": 1.2,
+   "shareWeight": 0.3,
+   "freshBonus": 0.5,
+   "returnPenalty": 0.3,
+   "usedPenalty": 0.2,
+   "reservePenalty": 0.4
+  }
  },
  "timing": {
-  "loadMs": 622.724547,
+  "loadMs": 591.381066,
   "frames": 0,
   "frameMs": 0,
   "sentences": 42,
-  "textMs": 115.45144000000005
+  "textMs": 121.4981610000001
  },
  "prompts": {
   "clipAnalyst": "clip-analyst.v1",
@@ -33,11 +49,11 @@
  },
  "overall": {
   "valid": 6,
-  "matched": 22,
+  "matched": 20,
   "sentences": 42,
-  "paced": 81,
-  "shots": 81,
-  "premature": 30,
+  "paced": 59,
+  "shots": 67,
+  "premature": 7,
   "face": 0,
   "days": 6
  },
@@ -54,7 +70,7 @@
   {
    "day": "01-launch-day",
    "run": 1,
-   "ms": 666,
+   "ms": 642,
    "scores": {
     "valid": true,
     "errors": [],
@@ -69,7 +85,7 @@
      },
      {
       "text": "The deploy went green on the first try.",
-      "shown": "climbing-wall",
+      "shown": "commute-train",
       "acceptable": [
        "laptop-terminal"
       ],
@@ -77,7 +93,7 @@
      },
      {
       "text": "Then I showed the new dashboard to the whole team.",
-      "shown": "dashboard-chart",
+      "shown": "team-standup",
       "acceptable": [
        "dashboard-chart",
        "team-standup"
@@ -86,11 +102,11 @@
      },
      {
       "text": "Everyone loved the revenue chart.",
-      "shown": "team-standup",
+      "shown": "dashboard-chart",
       "acceptable": [
        "dashboard-chart"
       ],
-      "ok": false
+      "ok": true
      },
      {
       "text": "I celebrated with a very large coffee.",
@@ -135,30 +151,21 @@
       "ok": true
      }
     ],
-    "matched": 6,
-    "paced": 17,
-    "prematureReuse": 6,
-    "shots": 17,
+    "matched": 7,
+    "paced": 13,
+    "prematureReuse": 2,
+    "shots": 14,
     "faceSeconds": 0,
-    "meanShotSec": 2.5023529411764707
+    "meanShotSec": 3.0385714285714287
    },
    "plan": {
     "title": "",
     "shots": [
      {
       "vStartSec": 0,
-      "vEndSec": 2.37,
-      "clipId": "dashboard-chart",
-      "sourceInSec": 0,
-      "sourceOutSec": 2.37,
-      "matchType": "literal",
-      "reason": "On-device match 40% for \"Today we finally shipped the release I've bee…\"."
-     },
-     {
-      "vStartSec": 2.37,
       "vEndSec": 4.905,
       "clipId": "dashboard-chart",
-      "sourceInSec": 2.37,
+      "sourceInSec": 0,
       "sourceOutSec": 4.905,
       "matchType": "literal",
       "reason": "On-device match 40% for \"Today we finally shipped the release I've bee…\"."
@@ -174,21 +181,12 @@
      },
      {
       "vStartSec": 7.615,
-      "vEndSec": 9.685,
-      "clipId": "climbing-wall",
-      "sourceInSec": 4.93,
-      "sourceOutSec": 7,
-      "matchType": "filler",
-      "reason": "No clip clearly fits \"The deploy went green on the first try.\"; picked by the sentences around it."
-     },
-     {
-      "vStartSec": 9.685,
       "vEndSec": 11.48,
-      "clipId": "climbing-wall",
-      "sourceInSec": 3.135,
-      "sourceOutSec": 4.93,
+      "clipId": "commute-train",
+      "sourceInSec": 0,
+      "sourceOutSec": 3.865,
       "matchType": "filler",
-      "reason": "No clip clearly fits \"The deploy went green on the first try.\"; picked by the sentences around it."
+      "reason": "Keeps the video moving: no clip clearly shows \"The deploy went green on the first try.\"."
      },
      {
       "vStartSec": 11.48,
@@ -202,35 +200,26 @@
      {
       "vStartSec": 13.705,
       "vEndSec": 16.26,
-      "clipId": "dashboard-chart",
+      "clipId": "team-standup",
       "sourceInSec": 2.445,
       "sourceOutSec": 5,
-      "matchType": "literal",
-      "reason": "On-device match 68% for \"Then I showed the new dashboard to the whole…\"."
+      "matchType": "thematic",
+      "reason": "On-device match 16% for \"Then I showed the new dashboard to the whole…\"."
      },
      {
       "vStartSec": 16.26,
       "vEndSec": 19.33,
-      "clipId": "team-standup",
+      "clipId": "dashboard-chart",
       "sourceInSec": 0,
       "sourceOutSec": 3.07,
-      "matchType": "thematic",
-      "reason": "On-device match 26% for \"Everyone loved the revenue chart.\"."
+      "matchType": "literal",
+      "reason": "On-device match 45% for \"Everyone loved the revenue chart.\"."
      },
      {
       "vStartSec": 19.33,
-      "vEndSec": 21.025,
-      "clipId": "coffee-cup",
-      "sourceInSec": 0,
-      "sourceOutSec": 1.695,
-      "matchType": "literal",
-      "reason": "On-device match 98% for \"I celebrated with a very large coffee.\"."
-     },
-     {
-      "vStartSec": 21.025,
       "vEndSec": 22.985,
       "clipId": "coffee-cup",
-      "sourceInSec": 1.695,
+      "sourceInSec": 0,
       "sourceOutSec": 3.655,
       "matchType": "literal",
       "reason": "On-device match 98% for \"I celebrated with a very large coffee.\"."
@@ -239,8 +228,8 @@
       "vStartSec": 22.985,
       "vEndSec": 25.695,
       "clipId": "climbing-wall",
-      "sourceInSec": 0,
-      "sourceOutSec": 2.71,
+      "sourceInSec": 4.29,
+      "sourceOutSec": 7,
       "matchType": "literal",
       "reason": "On-device match 100% for \"After work I took the train straight to the c…\"."
      },
@@ -248,8 +237,8 @@
       "vStartSec": 25.695,
       "vEndSec": 28.305,
       "clipId": "climbing-wall",
-      "sourceInSec": 4.39,
-      "sourceOutSec": 7,
+      "sourceInSec": 0,
+      "sourceOutSec": 2.61,
       "matchType": "literal",
       "reason": "On-device match 100% for \"After work I took the train straight to the c…\"."
      },
@@ -260,16 +249,16 @@
       "sourceInSec": 0,
       "sourceOutSec": 3.04,
       "matchType": "filler",
-      "reason": "No clip clearly fits \"I finally sent the purple problem I've been s…\"; picked by the sentences around it."
+      "reason": "Keeps the video moving: no clip clearly shows \"I finally sent the purple problem I've been s…\"."
      },
      {
       "vStartSec": 31.345,
       "vEndSec": 34.055,
-      "clipId": "climbing-wall",
-      "sourceInSec": 4.29,
-      "sourceOutSec": 7,
+      "clipId": "dinner-plate",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.71,
       "matchType": "filler",
-      "reason": "No clip clearly fits \"I finally sent the purple problem I've been s…\"; picked by the sentences around it."
+      "reason": "Keeps the video moving: no clip clearly shows \"I finally sent the purple problem I've been s…\"."
      },
      {
       "vStartSec": 34.055,
@@ -282,21 +271,21 @@
      },
      {
       "vStartSec": 37.07,
-      "vEndSec": 39.89,
+      "vEndSec": 40.34,
       "clipId": "dinner-plate",
       "sourceInSec": 0,
-      "sourceOutSec": 2.82,
+      "sourceOutSec": 3.27,
       "matchType": "literal",
       "reason": "On-device match 100% for \"Pasta for dinner and an early night.\"."
      },
      {
-      "vStartSec": 39.89,
+      "vStartSec": 40.34,
       "vEndSec": 42.54,
-      "clipId": "dinner-plate",
+      "clipId": "team-standup",
       "sourceInSec": 0,
-      "sourceOutSec": 2.65,
-      "matchType": "literal",
-      "reason": "On-device match 100% for \"Pasta for dinner and an early night.\"."
+      "sourceOutSec": 2.2,
+      "matchType": "thematic",
+      "reason": "On-device match 0% for \"Pasta for dinner and an early night.\"."
      }
     ],
     "overlays": [],
@@ -310,7 +299,7 @@
   {
    "day": "02-climbing-session",
    "run": 1,
-   "ms": 23,
+   "ms": 24,
    "scores": {
     "valid": true,
     "errors": [],
@@ -333,15 +322,15 @@
      },
      {
       "text": "I flashed the yellow route to get moving.",
-      "shown": "yellow-route",
+      "shown": "rope-harness",
       "acceptable": [
        "yellow-route"
       ],
-      "ok": true
+      "ok": false
      },
      {
       "text": "The overhang with the red holds absolutely destroyed me.",
-      "shown": "yellow-route",
+      "shown": "gym-warmup",
       "acceptable": [
        "overhang"
       ],
@@ -349,12 +338,12 @@
      },
      {
       "text": "I fell off the last move five times.",
-      "shown": "yellow-route",
+      "shown": "overhang",
       "acceptable": [
        "fall-mat",
        "overhang"
       ],
-      "ok": false
+      "ok": true
      },
      {
       "text": "Did a couple of top rope laps to finish.",
@@ -382,29 +371,20 @@
      }
     ],
     "matched": 2,
-    "paced": 16,
-    "prematureReuse": 10,
-    "shots": 16,
+    "paced": 6,
+    "prematureReuse": 3,
+    "shots": 10,
     "faceSeconds": 0,
-    "meanShotSec": 2.123125
+    "meanShotSec": 3.397
    },
    "plan": {
     "title": "",
     "shots": [
      {
       "vStartSec": 0,
-      "vEndSec": 2.31,
-      "clipId": "yellow-route",
-      "sourceInSec": 0,
-      "sourceOutSec": 2.31,
-      "matchType": "literal",
-      "reason": "On-device match 78% for \"Climbing session tonight, starting with a slo…\"."
-     },
-     {
-      "vStartSec": 2.31,
       "vEndSec": 4.19,
       "clipId": "yellow-route",
-      "sourceInSec": 2.31,
+      "sourceInSec": 0,
       "sourceOutSec": 4.19,
       "matchType": "literal",
       "reason": "On-device match 78% for \"Climbing session tonight, starting with a slo…\"."
@@ -412,38 +392,29 @@
      {
       "vStartSec": 4.19,
       "vEndSec": 6.25,
-      "clipId": "yellow-route",
+      "clipId": "fall-mat",
       "sourceInSec": 0,
       "sourceOutSec": 2.06,
-      "matchType": "literal",
-      "reason": "On-device match 78% for \"Climbing session tonight, starting with a slo…\"."
+      "matchType": "thematic",
+      "reason": "On-device match 19% for \"Climbing session tonight, starting with a slo…\"."
      },
      {
       "vStartSec": 6.25,
-      "vEndSec": 8.055,
-      "clipId": "yellow-route",
-      "sourceInSec": 0,
-      "sourceOutSec": 1.805,
-      "matchType": "literal",
-      "reason": "On-device match 79% for \"Then some hangboard work for finger strength.\"."
-     },
-     {
-      "vStartSec": 8.055,
       "vEndSec": 10.29,
       "clipId": "yellow-route",
       "sourceInSec": 0,
-      "sourceOutSec": 2.235,
+      "sourceOutSec": 4.04,
       "matchType": "literal",
       "reason": "On-device match 79% for \"Then some hangboard work for finger strength.\"."
      },
      {
       "vStartSec": 10.29,
       "vEndSec": 12.305,
-      "clipId": "yellow-route",
-      "sourceInSec": 0,
-      "sourceOutSec": 2.015,
-      "matchType": "literal",
-      "reason": "On-device match 72% for \"I flashed the yellow route to get moving.\"."
+      "clipId": "rope-harness",
+      "sourceInSec": 2.985,
+      "sourceOutSec": 5,
+      "matchType": "thematic",
+      "reason": "On-device match 10% for \"I flashed the yellow route to get moving.\"."
      },
      {
       "vStartSec": 12.305,
@@ -456,55 +427,28 @@
      },
      {
       "vStartSec": 14.265,
-      "vEndSec": 16.71,
-      "clipId": "fall-mat",
-      "sourceInSec": 0,
-      "sourceOutSec": 2.445,
-      "matchType": "filler",
-      "reason": "No clip clearly fits \"The overhang with the red holds absolutely de…\"; picked by the sentences around it."
-     },
-     {
-      "vStartSec": 16.71,
       "vEndSec": 19.22,
-      "clipId": "yellow-route",
+      "clipId": "gym-warmup",
       "sourceInSec": 0,
-      "sourceOutSec": 2.51,
+      "sourceOutSec": 4.955,
       "matchType": "filler",
-      "reason": "No clip clearly fits \"The overhang with the red holds absolutely de…\"; picked by the sentences around it."
+      "reason": "Keeps the video moving: no clip clearly shows \"The overhang with the red holds absolutely de…\"."
      },
      {
       "vStartSec": 19.22,
-      "vEndSec": 20.905,
-      "clipId": "gym-warmup",
-      "sourceInSec": 2.107,
-      "sourceOutSec": 3.792,
-      "matchType": "filler",
-      "reason": "No clip clearly fits \"I fell off the last move five times.\"; picked by the sentences around it."
-     },
-     {
-      "vStartSec": 20.905,
       "vEndSec": 22.92,
-      "clipId": "yellow-route",
+      "clipId": "overhang",
       "sourceInSec": 0,
-      "sourceOutSec": 2.015,
+      "sourceOutSec": 3.7,
       "matchType": "filler",
-      "reason": "No clip clearly fits \"I fell off the last move five times.\"; picked by the sentences around it."
+      "reason": "Keeps the video moving: no clip clearly shows \"The overhang with the red holds absolutely de…\"."
      },
      {
       "vStartSec": 22.92,
-      "vEndSec": 25.035,
-      "clipId": "yellow-route",
-      "sourceInSec": 0,
-      "sourceOutSec": 2.115,
-      "matchType": "literal",
-      "reason": "On-device match 89% for \"Did a couple of top rope laps to finish.\"."
-     },
-     {
-      "vStartSec": 25.035,
       "vEndSec": 26.995,
       "clipId": "yellow-route",
       "sourceInSec": 0,
-      "sourceOutSec": 1.96,
+      "sourceOutSec": 4.075,
       "matchType": "literal",
       "reason": "On-device match 89% for \"Did a couple of top rope laps to finish.\"."
      },
@@ -519,19 +463,10 @@
      },
      {
       "vStartSec": 30.155,
-      "vEndSec": 31.895,
-      "clipId": "sunset-car-park",
-      "sourceInSec": 0,
-      "sourceOutSec": 1.74,
-      "matchType": "literal",
-      "reason": "On-device match 99% for \"Walked out to a really nice sunset.\"."
-     },
-     {
-      "vStartSec": 31.895,
       "vEndSec": 33.97,
       "clipId": "sunset-car-park",
-      "sourceInSec": 2.925,
-      "sourceOutSec": 5,
+      "sourceInSec": 0,
+      "sourceOutSec": 3.815,
       "matchType": "literal",
       "reason": "On-device match 99% for \"Walked out to a really nice sunset.\"."
      }
@@ -547,23 +482,23 @@
   {
    "day": "03-side-project-night",
    "run": 1,
-   "ms": 27,
+   "ms": 28,
    "scores": {
     "valid": true,
     "errors": [],
     "sentences": [
      {
       "text": "Spent the evening on my side project again.",
-      "shown": "notebook-sketch",
+      "shown": "failing-tests",
       "acceptable": [
        "code-editor",
        "notebook-sketch"
       ],
-      "ok": true
+      "ok": false
      },
      {
       "text": "It's a little app that tracks my climbing sessions.",
-      "shown": "notebook-sketch",
+      "shown": "code-editor",
       "acceptable": [
        "code-editor",
        "notebook-sketch"
@@ -572,11 +507,11 @@
      },
      {
       "text": "I started by sketching the new screen on paper.",
-      "shown": "notebook-sketch",
+      "shown": "passing-tests",
       "acceptable": [
        "notebook-sketch"
       ],
-      "ok": true
+      "ok": false
      },
      {
       "text": "Then I wrote the code for it in TypeScript.",
@@ -596,7 +531,7 @@
      },
      {
       "text": "Three of them, all for the same silly reason.",
-      "shown": "code-editor",
+      "shown": "notebook-sketch",
       "acceptable": [
        "failing-tests"
       ],
@@ -604,7 +539,7 @@
      },
      {
       "text": "My cat decided to help by sitting on the keyboard.",
-      "shown": "night-window",
+      "shown": "code-editor",
       "acceptable": [
        "cat-keyboard"
       ],
@@ -621,15 +556,15 @@
      },
      {
       "text": "A date was stored in the wrong time zone.",
-      "shown": "failing-tests",
+      "shown": "code-editor",
       "acceptable": [
        "code-editor"
       ],
-      "ok": false
+      "ok": true
      },
      {
       "text": "Now everything passes.",
-      "shown": "notebook-sketch",
+      "shown": "night-window",
       "acceptable": [
        "passing-tests"
       ],
@@ -637,26 +572,26 @@
      },
      {
       "text": "It's way too late and I should be asleep.",
-      "shown": "night-window",
+      "shown": "code-editor",
       "acceptable": [
        "night-window"
       ],
-      "ok": true
+      "ok": false
      },
      {
       "text": "But it feels really good to make progress.",
-      "shown": "notebook-sketch",
+      "shown": "failing-tests",
       "acceptable": [
        "passing-tests",
        "notebook-sketch",
        "code-editor"
       ],
-      "ok": true
+      "ok": false
      }
     ],
-    "matched": 6,
+    "matched": 3,
     "paced": 23,
-    "prematureReuse": 8,
+    "prematureReuse": 1,
     "shots": 23,
     "faceSeconds": 0,
     "meanShotSec": 2.1571739130434784
@@ -676,29 +611,29 @@
      {
       "vStartSec": 2.04,
       "vEndSec": 4.11,
-      "clipId": "notebook-sketch",
+      "clipId": "failing-tests",
       "sourceInSec": 0,
       "sourceOutSec": 2.07,
-      "matchType": "literal",
-      "reason": "On-device match 59% for \"Spent the evening on my side project again.\"."
+      "matchType": "thematic",
+      "reason": "On-device match 26% for \"Spent the evening on my side project again.\"."
      },
      {
       "vStartSec": 4.11,
       "vEndSec": 6.335,
-      "clipId": "failing-tests",
+      "clipId": "night-window",
       "sourceInSec": 0,
       "sourceOutSec": 2.225,
       "matchType": "filler",
-      "reason": "No clip clearly fits \"It's a little app that tracks my climbing ses…\"; picked by the sentences around it."
+      "reason": "Keeps the video moving: no clip clearly shows \"It's a little app that tracks my climbing ses…\"."
      },
      {
       "vStartSec": 6.335,
       "vEndSec": 8.735,
-      "clipId": "notebook-sketch",
+      "clipId": "code-editor",
       "sourceInSec": 0,
       "sourceOutSec": 2.4,
       "matchType": "filler",
-      "reason": "No clip clearly fits \"It's a little app that tracks my climbing ses…\"; picked by the sentences around it."
+      "reason": "Keeps the video moving: no clip clearly shows \"It's a little app that tracks my climbing ses…\"."
      },
      {
       "vStartSec": 8.735,
@@ -712,11 +647,11 @@
      {
       "vStartSec": 10.86,
       "vEndSec": 13.195,
-      "clipId": "notebook-sketch",
+      "clipId": "passing-tests",
       "sourceInSec": 0,
       "sourceOutSec": 2.335,
-      "matchType": "literal",
-      "reason": "On-device match 97% for \"I started by sketching the new screen on paper.\"."
+      "matchType": "thematic",
+      "reason": "On-device match 0% for \"I started by sketching the new screen on paper.\"."
      },
      {
       "vStartSec": 13.195,
@@ -748,34 +683,34 @@
      {
       "vStartSec": 19.395,
       "vEndSec": 21.255,
-      "clipId": "notebook-sketch",
+      "clipId": "failing-tests",
       "sourceInSec": 0,
       "sourceOutSec": 1.86,
-      "matchType": "literal",
-      "reason": "On-device match 49% for \"Of course the tests failed straight away.\"."
+      "matchType": "thematic",
+      "reason": "On-device match 31% for \"Of course the tests failed straight away.\"."
      },
      {
       "vStartSec": 21.255,
       "vEndSec": 23.69,
-      "clipId": "code-editor",
-      "sourceInSec": 0,
-      "sourceOutSec": 2.435,
-      "matchType": "thematic",
-      "reason": "On-device match 19% for \"Three of them, all for the same silly reason.\"."
-     },
-     {
-      "vStartSec": 23.69,
-      "vEndSec": 25.76,
       "clipId": "notebook-sketch",
       "sourceInSec": 0,
-      "sourceOutSec": 2.07,
+      "sourceOutSec": 2.435,
       "matchType": "literal",
       "reason": "On-device match 48% for \"Three of them, all for the same silly reason.\"."
      },
      {
+      "vStartSec": 23.69,
+      "vEndSec": 25.76,
+      "clipId": "code-editor",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.07,
+      "matchType": "thematic",
+      "reason": "On-device match 19% for \"Three of them, all for the same silly reason.\"."
+     },
+     {
       "vStartSec": 25.76,
       "vEndSec": 28.04,
-      "clipId": "passing-tests",
+      "clipId": "failing-tests",
       "sourceInSec": 0,
       "sourceOutSec": 2.28,
       "matchType": "thematic",
@@ -784,7 +719,7 @@
      {
       "vStartSec": 28.04,
       "vEndSec": 30.54,
-      "clipId": "night-window",
+      "clipId": "code-editor",
       "sourceInSec": 0,
       "sourceOutSec": 2.5,
       "matchType": "thematic",
@@ -802,47 +737,47 @@
      {
       "vStartSec": 33.04,
       "vEndSec": 35,
-      "clipId": "failing-tests",
+      "clipId": "cat-keyboard",
       "sourceInSec": 0,
       "sourceOutSec": 1.96,
-      "matchType": "literal",
-      "reason": "On-device match 72% for \"After an hour of debugging I found the problem.\"."
+      "matchType": "thematic",
+      "reason": "On-device match 19% for \"After an hour of debugging I found the problem.\"."
      },
      {
       "vStartSec": 35,
-      "vEndSec": 37.17,
-      "clipId": "failing-tests",
+      "vEndSec": 37.5,
+      "clipId": "code-editor",
       "sourceInSec": 0,
-      "sourceOutSec": 2.17,
+      "sourceOutSec": 2.5,
       "matchType": "filler",
-      "reason": "No clip clearly fits \"A date was stored in the wrong time zone.\"; picked by the sentences around it."
+      "reason": "Keeps the video moving: no clip clearly shows \"A date was stored in the wrong time zone. Now…\"."
      },
      {
-      "vStartSec": 37.17,
-      "vEndSec": 39.13,
+      "vStartSec": 37.5,
+      "vEndSec": 39.745,
       "clipId": "failing-tests",
       "sourceInSec": 0,
-      "sourceOutSec": 1.96,
+      "sourceOutSec": 2.245,
       "matchType": "filler",
-      "reason": "No clip clearly fits \"A date was stored in the wrong time zone.\"; picked by the sentences around it."
+      "reason": "Keeps the video moving: no clip clearly shows \"A date was stored in the wrong time zone. Now…\"."
      },
      {
-      "vStartSec": 39.13,
+      "vStartSec": 39.745,
       "vEndSec": 41.285,
-      "clipId": "notebook-sketch",
+      "clipId": "night-window",
       "sourceInSec": 0,
-      "sourceOutSec": 2.155,
+      "sourceOutSec": 1.54,
       "matchType": "filler",
-      "reason": "No clip clearly fits \"Now everything passes.\"; picked by the sentences around it."
+      "reason": "Keeps the video moving: no clip clearly shows \"A date was stored in the wrong time zone. Now…\"."
      },
      {
       "vStartSec": 41.285,
       "vEndSec": 43.455,
-      "clipId": "night-window",
+      "clipId": "code-editor",
       "sourceInSec": 0,
       "sourceOutSec": 2.17,
       "matchType": "thematic",
-      "reason": "On-device match 11% for \"It's way too late and I should be asleep.\"."
+      "reason": "On-device match 8% for \"It's way too late and I should be asleep.\"."
      },
      {
       "vStartSec": 43.455,
@@ -865,32 +800,34 @@
      {
       "vStartSec": 47.32,
       "vEndSec": 49.615,
-      "clipId": "notebook-sketch",
+      "clipId": "failing-tests",
       "sourceInSec": 0,
       "sourceOutSec": 2.295,
-      "matchType": "literal",
-      "reason": "On-device match 49% for \"But it feels really good to make progress.\"."
+      "matchType": "thematic",
+      "reason": "On-device match 29% for \"But it feels really good to make progress.\"."
      }
     ],
     "overlays": [],
     "promptVersion": "on-device:clip-b32",
     "origin": "on-device",
     "attempts": 0,
-    "repairs": [],
+    "repairs": [
+     "Moved 2 cuts out of the middle of a word."
+    ],
     "rejectedBecause": []
    }
   },
   {
    "day": "04-bad-day",
    "run": 1,
-   "ms": 22,
+   "ms": 24,
    "scores": {
     "valid": true,
     "errors": [],
     "sentences": [
      {
       "text": "Honestly, today was a rough one.",
-      "shown": "tea-mug",
+      "shown": "running-shoes",
       "acceptable": [
        "rain-window",
        "inbox",
@@ -900,15 +837,15 @@
      },
      {
       "text": "I woke up to over two hundred unread emails.",
-      "shown": "broken-build",
+      "shown": "inbox",
       "acceptable": [
        "inbox"
       ],
-      "ok": false
+      "ok": true
      },
      {
       "text": "Then the build broke right before the demo.",
-      "shown": "running-shoes",
+      "shown": "tea-mug",
       "acceptable": [
        "broken-build"
       ],
@@ -916,13 +853,13 @@
      },
      {
       "text": "My manager asked me for an update three times.",
-      "shown": "inbox",
+      "shown": "pigeon",
       "acceptable": [
        "inbox",
        "broken-build",
        "rain-window"
       ],
-      "ok": true
+      "ok": false
      },
      {
       "text": "And it rained all afternoon.",
@@ -942,7 +879,7 @@
      },
      {
       "text": "But I went anyway and it helped a lot.",
-      "shown": "tea-mug",
+      "shown": "inbox",
       "acceptable": [
        "running-shoes"
       ],
@@ -958,11 +895,11 @@
      }
     ],
     "matched": 3,
-    "paced": 14,
-    "prematureReuse": 5,
-    "shots": 14,
+    "paced": 13,
+    "prematureReuse": 0,
+    "shots": 13,
     "faceSeconds": 0,
-    "meanShotSec": 2.2385714285714284
+    "meanShotSec": 2.4107692307692306
    },
    "plan": {
     "title": "",
@@ -979,11 +916,11 @@
      {
       "vStartSec": 1.81,
       "vEndSec": 3.55,
-      "clipId": "tea-mug",
+      "clipId": "running-shoes",
       "sourceInSec": 0,
       "sourceOutSec": 1.74,
-      "matchType": "literal",
-      "reason": "On-device match 36% for \"Honestly, today was a rough one.\"."
+      "matchType": "thematic",
+      "reason": "On-device match 21% for \"Honestly, today was a rough one.\"."
      },
      {
       "vStartSec": 3.55,
@@ -997,47 +934,47 @@
      {
       "vStartSec": 5.555,
       "vEndSec": 7.845,
-      "clipId": "broken-build",
-      "sourceInSec": 1.71,
-      "sourceOutSec": 4,
-      "matchType": "literal",
-      "reason": "On-device match 80% for \"I woke up to over two hundred unread emails.\"."
+      "clipId": "inbox",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.29,
+      "matchType": "thematic",
+      "reason": "On-device match 9% for \"I woke up to over two hundred unread emails.\"."
      },
      {
       "vStartSec": 7.845,
       "vEndSec": 9.86,
       "clipId": "running-shoes",
-      "sourceInSec": 0,
-      "sourceOutSec": 2.015,
+      "sourceInSec": 1.74,
+      "sourceOutSec": 3.755,
       "matchType": "literal",
       "reason": "On-device match 45% for \"Then the build broke right before the demo.\"."
      },
      {
       "vStartSec": 9.86,
       "vEndSec": 11.93,
-      "clipId": "running-shoes",
-      "sourceInSec": 2.015,
-      "sourceOutSec": 4.085,
-      "matchType": "literal",
-      "reason": "On-device match 45% for \"Then the build broke right before the demo.\"."
+      "clipId": "tea-mug",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.07,
+      "matchType": "thematic",
+      "reason": "On-device match 9% for \"Then the build broke right before the demo.\"."
      },
      {
       "vStartSec": 11.93,
-      "vEndSec": 14.265,
-      "clipId": "inbox",
+      "vEndSec": 14.585,
+      "clipId": "pigeon",
       "sourceInSec": 0,
-      "sourceOutSec": 2.335,
+      "sourceOutSec": 2.655,
       "matchType": "filler",
-      "reason": "No clip clearly fits \"My manager asked me for an update three times.\"; picked by the sentences around it."
+      "reason": "Keeps the video moving: no clip clearly shows \"My manager asked me for an update three times.\"."
      },
      {
-      "vStartSec": 14.265,
+      "vStartSec": 14.585,
       "vEndSec": 16.335,
-      "clipId": "rain-window",
-      "sourceInSec": 2.93,
-      "sourceOutSec": 5,
+      "clipId": "broken-build",
+      "sourceInSec": 0,
+      "sourceOutSec": 1.75,
       "matchType": "filler",
-      "reason": "No clip clearly fits \"My manager asked me for an update three times.\"; picked by the sentences around it."
+      "reason": "Keeps the video moving: no clip clearly shows \"My manager asked me for an update three times.\"."
      },
      {
       "vStartSec": 16.335,
@@ -1059,39 +996,30 @@
      },
      {
       "vStartSec": 21.705,
-      "vEndSec": 23.555,
-      "clipId": "tea-mug",
-      "sourceInSec": 2.15,
-      "sourceOutSec": 4,
-      "matchType": "filler",
-      "reason": "No clip clearly fits \"But I went anyway and it helped a lot.\"; picked by the sentences around it."
-     },
-     {
-      "vStartSec": 23.555,
       "vEndSec": 25.67,
-      "clipId": "tea-mug",
-      "sourceInSec": 1.885,
-      "sourceOutSec": 4,
+      "clipId": "inbox",
+      "sourceInSec": 0,
+      "sourceOutSec": 3.965,
       "matchType": "filler",
-      "reason": "No clip clearly fits \"But I went anyway and it helped a lot.\"; picked by the sentences around it."
+      "reason": "Keeps the video moving: no clip clearly shows \"But I went anyway and it helped a lot.\"."
      },
      {
       "vStartSec": 25.67,
-      "vEndSec": 28.425,
+      "vEndSec": 28.905,
       "clipId": "tea-mug",
       "sourceInSec": 0,
-      "sourceOutSec": 2.755,
+      "sourceOutSec": 3.235,
       "matchType": "literal",
       "reason": "On-device match 100% for \"Now I'm on the sofa with a tea, feeling much…\"."
      },
      {
-      "vStartSec": 28.425,
+      "vStartSec": 28.905,
       "vEndSec": 31.34,
-      "clipId": "tea-mug",
+      "clipId": "pigeon",
       "sourceInSec": 0,
-      "sourceOutSec": 2.915,
-      "matchType": "literal",
-      "reason": "On-device match 100% for \"Now I'm on the sofa with a tea, feeling much…\"."
+      "sourceOutSec": 2.435,
+      "matchType": "thematic",
+      "reason": "On-device match 0% for \"Now I'm on the sofa with a tea, feeling much…\"."
      }
     ],
     "overlays": [],
@@ -1105,7 +1033,7 @@
   {
    "day": "05-single-clip",
    "run": 1,
-   "ms": 12,
+   "ms": 13,
    "scores": {
     "valid": true,
     "errors": [],
@@ -1144,11 +1072,11 @@
      }
     ],
     "matched": 4,
-    "paced": 8,
-    "prematureReuse": 0,
-    "shots": 8,
+    "paced": 3,
+    "prematureReuse": 1,
+    "shots": 5,
     "faceSeconds": 0,
-    "meanShotSec": 2.095625
+    "meanShotSec": 3.353
    },
    "plan": {
     "title": "",
@@ -1164,39 +1092,21 @@
      },
      {
       "vStartSec": 2.205,
-      "vEndSec": 4.375,
+      "vEndSec": 6.665,
       "clipId": "desk",
       "sourceInSec": 2.075,
-      "sourceOutSec": 4.245,
+      "sourceOutSec": 6.535,
       "matchType": "literal",
       "reason": "On-device match 100% for \"Short one today because it was all desk work.\"."
      },
      {
-      "vStartSec": 4.375,
-      "vEndSec": 6.665,
-      "clipId": "desk",
-      "sourceInSec": 5.71,
-      "sourceOutSec": 8,
-      "matchType": "literal",
-      "reason": "On-device match 100% for \"I wrote documentation for most of the morning.\"."
-     },
-     {
       "vStartSec": 6.665,
-      "vEndSec": 8.625,
-      "clipId": "desk",
-      "sourceInSec": 0,
-      "sourceOutSec": 1.96,
-      "matchType": "literal",
-      "reason": "On-device match 100% for \"I wrote documentation for most of the morning.\"."
-     },
-     {
-      "vStartSec": 8.625,
       "vEndSec": 11.025,
       "clipId": "desk",
-      "sourceInSec": 5.6,
-      "sourceOutSec": 8,
+      "sourceInSec": 0,
+      "sourceOutSec": 4.36,
       "matchType": "literal",
-      "reason": "On-device match 100% for \"Then reviewed pull requests until the afternoon.\"."
+      "reason": "On-device match 100% for \"I wrote documentation for most of the morning.\"."
      },
      {
       "vStartSec": 11.025,
@@ -1209,19 +1119,10 @@
      },
      {
       "vStartSec": 12.83,
-      "vEndSec": 14.68,
-      "clipId": "desk",
-      "sourceInSec": 2.235,
-      "sourceOutSec": 4.085,
-      "matchType": "literal",
-      "reason": "On-device match 100% for \"Not exciting, but it all needed doing.\"."
-     },
-     {
-      "vStartSec": 14.68,
       "vEndSec": 16.765,
       "clipId": "desk",
-      "sourceInSec": 2.117,
-      "sourceOutSec": 4.202,
+      "sourceInSec": 2.235,
+      "sourceOutSec": 6.17,
       "matchType": "literal",
       "reason": "On-device match 100% for \"Not exciting, but it all needed doing.\"."
      }
@@ -1237,7 +1138,7 @@
   {
    "day": "06-one-sentence",
    "run": 1,
-   "ms": 8,
+   "ms": 9,
    "scores": {
     "valid": true,
     "errors": [],
@@ -1252,29 +1153,20 @@
      }
     ],
     "matched": 1,
-    "paced": 3,
-    "prematureReuse": 1,
-    "shots": 3,
+    "paced": 1,
+    "prematureReuse": 0,
+    "shots": 2,
     "faceSeconds": 0,
-    "meanShotSec": 2.3783333333333334
+    "meanShotSec": 3.5675
    },
    "plan": {
     "title": "",
     "shots": [
      {
       "vStartSec": 0,
-      "vEndSec": 2.45,
-      "clipId": "car-l-plates",
-      "sourceInSec": 0,
-      "sourceOutSec": 2.45,
-      "matchType": "literal",
-      "reason": "On-device match 98% for \"Quick one today: I passed my driving test!\"."
-     },
-     {
-      "vStartSec": 2.45,
       "vEndSec": 4.645,
       "clipId": "car-l-plates",
-      "sourceInSec": 2.45,
+      "sourceInSec": 0,
       "sourceOutSec": 4.645,
       "matchType": "literal",
       "reason": "On-device match 98% for \"Quick one today: I passed my driving test!\"."
@@ -1282,11 +1174,11 @@
      {
       "vStartSec": 4.645,
       "vEndSec": 7.135,
-      "clipId": "car-l-plates",
-      "sourceInSec": 0,
-      "sourceOutSec": 2.49,
-      "matchType": "literal",
-      "reason": "On-device match 98% for \"Quick one today: I passed my driving test!\"."
+      "clipId": "bus-stop",
+      "sourceInSec": 1.51,
+      "sourceOutSec": 4,
+      "matchType": "thematic",
+      "reason": "On-device match 1% for \"Quick one today: I passed my driving test!\"."
      }
     ],
     "overlays": [],

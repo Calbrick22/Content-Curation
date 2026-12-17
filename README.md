@@ -12,6 +12,7 @@ A personal app for a faceless daily-journal TikTok account. Each day: pick the c
 - **On-device matching (done):** "Build my draft" now runs on the phone by default. An open-source image-text model (CLIP) scores how well each clip fits each sentence, and the planner picks clips from those scores. Nothing is uploaded or charged; the model downloads once (153 MB). The Claude path is still there as a paid option when the server has a key.
 - **Phase 3 (done):** the draft goes straight onto the timeline as one undoable step: 1080×1920 at 30 fps, the voiceover, the clips muted and cropped to fill, word-timed captions and a "Day N" title card.
 - **Phase 4 (done):** on a phone, "Review and export" opens a simple editor: watch and scrub, swap a shot's clip, move a cut, fix a caption, undo. Export makes an MP4 (H.264 and AAC) on the phone and opens the share sheet. History (`/days`) lists every day with its transcript and video, and the Today screen shows your streak.
+- **Smoother drafts (done):** where no clip clearly fits what you say, the draft flows instead of hunting for matches: longer shots, each clip played on in the order filmed, cuts on pauses, short crossfades and a slow zoom on every shot. Each cut's fade can be switched on or off in the phone editor.
 - **Phase 5 (in progress):** hosting on Vercel, so the app has an HTTPS address and the microphone works on a phone. See "Putting it online" below.
 
 ## Running locally

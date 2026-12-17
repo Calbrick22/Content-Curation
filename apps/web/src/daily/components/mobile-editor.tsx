@@ -4,6 +4,7 @@ import {
 	ArrowLeft,
 	ChevronLeft,
 	ChevronRight,
+	Blend,
 	Download,
 	Loader2,
 	Pause,
@@ -37,8 +38,10 @@ import {
 } from "../day-export";
 import { getDay } from "../day-store";
 import {
+	hasFadeInto,
 	NUDGE_SEC,
 	nudgeCut,
+	setFadeInto,
 	setTextContent,
 	swapShotClip,
 	type TweakResult,
@@ -305,6 +308,7 @@ function ShotList({
 				const end = toSec(shot.startTime + shot.duration);
 				const isSelected = selected === shot.id;
 				const reason = reasonFor(index, shot.mediaId);
+				const fadesIn = hasFadeInto(tracks, index);
 				return (
 					<li
 						key={shot.id}
@@ -328,6 +332,7 @@ function ShotList({
 								</span>
 								<span className="text-muted-foreground block text-xs tabular-nums">
 									{clock(start)}–{clock(end)} · {(end - start).toFixed(1)}s
+									{fadesIn && " · fades in"}
 								</span>
 								{reason && (
 									<span className="text-muted-foreground line-clamp-1 block text-xs">
@@ -389,6 +394,21 @@ function ShotList({
 											</button>
 										))}
 									</div>
+								)}
+								{index > 0 && (
+									<Button
+										variant={fadesIn ? "secondary" : "outline"}
+										className="h-11 gap-2"
+										aria-pressed={fadesIn}
+										onClick={() =>
+											run(setFadeInto({ tracks, index, on: !fadesIn }))
+										}
+									>
+										<Blend className="size-4" />
+										{fadesIn
+											? "Fades in from the last shot"
+											: "Hard cut from the last shot"}
+									</Button>
 								)}
 								<div className="grid grid-cols-2 gap-2 text-xs">
 									<NudgeControl

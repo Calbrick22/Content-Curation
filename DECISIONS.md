@@ -2,6 +2,34 @@
 
 Choices made while building Daily Cut, with the reason for each. Newest phase at the top.
 
+## Smoother drafts when nothing clearly matches
+
+Asked for, after the first test on a phone: with few clips the draft cut back and forth between the same clips every couple of seconds and the cuts felt clunky. Where no clip clearly fits what's being said, the edit should favour smooth flow over matching.
+
+### Planner (`apps/web/src/ai/local/local-planner.ts`)
+- **Unsure stretches are planned for flow, not meaning.** Neighbouring sentences with no clear match are planned as one stretch. The planner picks the clip first, then ends the shot on the best pause its footage can reach. It prefers unseen footage, plays each clip on from where it stopped (in the order filmed), never puts a clip straight after itself, and avoids A-B-A. Shots aim for 4 s (2.5 to 5.5 s) instead of 2.5 s. The weak match scores still count, but only a little (`LOCAL_PLANNER.flow`).
+- **Clips that clearly fit a later sentence are kept for it.** A flowing stretch avoids them, so a matching shot later still has fresh footage.
+- **Cuts land on pauses.** Each cut goes to the gap near its ideal time with the longest pause (a comma counts as a short one), rather than simply the nearest gap.
+- **No stutters or jump cuts.** A clip that follows itself carries on from where it stopped, and the two shots become one (up to 6 s). If it can't carry on, it skips ahead 1.5 s so the cut reads as time passing. Replaying footage that was just on screen is never chosen.
+- **Eval (photos, CLIP B/32), before → after:** variety (no footage reused while unseen footage was left) 63% → 90%; match accuracy 52% → 48%; mean shot 2.2–2.5 s → 2.2–3.8 s. All the match losses are sentences where no clip clearly fit, where the eval's "acceptable" clip had been picked by a weak score, plus one where a strong match would have replayed footage just shown. The pacing metric (1.2–4 s) now flags the longer flowing shots on purpose (88%).
+
+### Timeline (`apps/web/src/ai/transitions.ts`)
+- **Crossfades (0.35 s)** at every cut next to a flowing shot, and where a clip cuts to itself. Cuts between two clear matches stay hard, because a hard cut on a new sentence reads as deliberate.
+- A crossfade needs two pictures at once, so it is a short copy of a clip on a "Transitions" track just above the clips, under the captions and title. The incoming shot starts early and fades in; if its clip has no earlier footage, the outgoing shot runs on and fades out instead. The main track stays back to back, so moving a cut works as before.
+- **A slow zoom on every shot** (5%, alternating in and out). Held and repeated footage feels less static, and the fade copies hold the zoom value at their edge, so nothing jumps.
+- **Tweaks keep them in step:** after a swap or a moved cut, zooms are re-fitted and the same cuts' fades are rebuilt from the new shots. In the phone editor's shot tools, each cut has a "Fades in / Hard cut" switch, which says why when the clips have no footage to spare for a fade.
+- In the full desktop editor the fades are ordinary clips on the Transitions track. Editing the main track there doesn't move them; deleting the track removes them.
+
+### Today screen
+- The "No clear match … Check these first" warning is gone. One line says how many sentences have a clip that fits and that the rest flow with soft fades.
+- A tip appears when there's less footage than 1.2× the voiceover ("about 18 s of footage for a 33 s voiceover, so some of it plays twice").
+- The shot list is folded away ("See the N shots"), with flowing shots grouped into one row.
+
+### Checked
+- 130 unit tests pass, including the first test's shape: a long, vague sentence and five clips, one long. They check no clip comes straight back, no A-B-A, longer shots, every clip used before footage repeats, and cuts between words. Other new tests cover fades (timing, footage, opacity 0→1 through the renderer's own resolver), zoom, tweaks and the summary. The build passes.
+- `check-end-to-end.cjs` on iPhone 15 with 4 clips (18 s) for a 33 s voiceover: 13 shots, 5 crossfades, a zoom on all 13, the Transitions track under the text, and no shot replaying footage just shown. In the exported MP4 the middle frame of a fade sits between the two shots (20.5 from their average against 78 between them). The export took 188 s on the server.
+- Not yet seen on a real phone. With only 4 short clips some footage still repeats in the matched parts; that's the footage limit the tip points out.
+
 ## Phase 5: hosting on Vercel
 
 Asked for: host the app on Vercel so it can be tested on a phone (the microphone needs HTTPS).
