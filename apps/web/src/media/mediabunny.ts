@@ -33,12 +33,15 @@ export async function readVideoFile({
 	});
 
 	try {
-		const duration = await input.computeDuration();
 		const videoTrack = await input.getPrimaryVideoTrack();
 
 		if (!videoTrack) {
 			throw new Error("No video track found in the file");
 		}
+		// The picture's own length. The file's length can run on with sound
+		// after the last frame, which would show as a frozen picture.
+		const duration =
+			(await videoTrack.computeDuration()) || (await input.computeDuration());
 
 		const canDecode = await videoTrack.canDecode();
 		const packetStats = await videoTrack.computePacketStats(100);

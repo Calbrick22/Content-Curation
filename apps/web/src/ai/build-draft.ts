@@ -49,9 +49,16 @@ export interface DraftResult {
 }
 
 /** Clips in the order they were added, with the length the planner may use. */
+/**
+ * The footage a plan may use: the clip's length, less a moment at the end.
+ * Phones often stop the picture a little before the sound, and past the
+ * last frame the player shows a still.
+ */
+export const CLIP_END_MARGIN_SEC = 0.25;
+
 export function clipDuration(asset: MediaAsset): number {
 	if (asset.type === "image") return STILL_IMAGE_DURATION_SEC;
-	return round3(asset.duration ?? 0);
+	return round3(Math.max(0, (asset.duration ?? 0) - CLIP_END_MARGIN_SEC));
 }
 
 /** What the planner knows about a clip it couldn't have described. */

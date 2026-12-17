@@ -127,6 +127,23 @@ async function tracks(page) {
 	result.fades = state.fades.length;
 	result.zooms = state.zooms;
 	result.overlayOrder = state.overlayOrder;
+	// No clip may be on screen twice at once: the player decodes each clip at
+	// one point in time, so one copy would freeze.
+	const onScreen = [...state.main, ...state.fades];
+	for (const x of onScreen) {
+		for (const y of onScreen) {
+			if (x === y || x.mediaId !== y.mediaId) continue;
+			const overlap = Math.min(x.start + x.duration, y.start + y.duration) - Math.max(x.start, y.start);
+			assert(overlap <= 1e-6, `${x.name} and ${y.name} show the same clip at once`);
+		}
+	}
+	// Clip lengths are the picture's own, not the sound's.
+	result.clipLengths = await page.evaluate(() =>
+		window.__dailyCut.editor.media
+			.getAssets()
+			.filter((a) => a.type === "video")
+			.map((a) => [a.name, a.duration]),
+	);
 	for (const fade of state.fades) {
 		const index = Number(fade.name.replace("Crossfade ", ""));
 		const cut = state.main[index].start;

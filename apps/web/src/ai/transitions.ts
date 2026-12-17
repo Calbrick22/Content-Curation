@@ -29,6 +29,12 @@ export const TRANSITIONS = {
 	crossfadeSec: 0.35,
 	/** A crossfade never takes more than this share of either shot. */
 	maxShareOfShot: 0.3,
+	/**
+	 * Footage this close to a clip's end isn't used for a fade: phones often
+	 * stop the picture a moment before the sound, and past the last frame the
+	 * player holds a still.
+	 */
+	endMarginSec: 0.25,
 	/** How far the slow zoom goes over one shot: 5% bigger or smaller. */
 	zoom: 0.05,
 	trackName: "Transitions",
@@ -162,6 +168,9 @@ export function buildCrossfade({
 	const outgoing = shots[index - 1];
 	const incoming = shots[index];
 	if (!outgoing || !incoming) return null;
+	// Two parts of one clip can't be on screen together: the player decodes
+	// each clip at one point in time, so one of them would freeze.
+	if (outgoing.mediaId === incoming.mediaId) return null;
 	const frame = frameLength(fps);
 	const limit = Math.min(
 		TRANSITIONS.crossfadeSec * TICKS_PER_SECOND,
@@ -203,7 +212,9 @@ export function buildCrossfade({
 
 	// Else the outgoing shot runs on a moment and fades out.
 	const spareAfter =
-		outgoing.type === "image" ? Number.POSITIVE_INFINITY : outgoing.trimEnd;
+		outgoing.type === "image"
+			? Number.POSITIVE_INFINITY
+			: outgoing.trimEnd - TRANSITIONS.endMarginSec * TICKS_PER_SECOND;
 	if (spareAfter >= length) {
 		const scale = scaleAtEdges(outgoing)[1];
 		return {

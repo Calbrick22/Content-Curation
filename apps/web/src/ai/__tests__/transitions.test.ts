@@ -12,6 +12,8 @@ import {
 	type DraftClipSource,
 	type DraftTimelineInput,
 } from "../apply-plan";
+import type { MediaAsset } from "@/media/types";
+import { CLIP_END_MARGIN_SEC, clipDuration } from "../build-draft";
 import type { MatchType, Shot } from "../schemas";
 import { crossfadeCuts, motionOf, TRANSITIONS } from "../transitions";
 
@@ -283,5 +285,55 @@ describe("tweaks keep transitions in step", () => {
 		const t = build([shot(0, 3, "a", 7), shot(3, 6, "c", 0)]);
 		const result = setFadeInto({ tracks: t, index: 1, on: true });
 		expect("error" in result).toBe(true);
+	});
+});
+
+describe("no frozen frames", () => {
+	test("two parts of the same clip never crossfade, even when asked to", () => {
+		const shots = [
+			shot(0, 3, "a", 1, "filler"),
+			shot(3, 6, "a", 6, "filler"),
+			shot(6, 9, "b", 2, "filler"),
+		];
+		expect([...crossfadeCuts(build(shots))]).toEqual([2]);
+		expect([...crossfadeCuts(build(shots, { crossfades: "all" }))]).toEqual([
+			2,
+		]);
+		const result = setFadeInto({ tracks: build(shots), index: 1, on: true });
+		expect("error" in result && result.error).toMatch(/same clip/);
+	});
+
+	test("a fade doesn't run on into the last moment of a clip", () => {
+		// b is 8 s; the shot ends at 7.85 s, so 0.15 s is left: under the
+		// margin, and c has no earlier footage either. No fade.
+		const tight = build([
+			shot(0, 3, "b", 4.85, "filler"),
+			shot(3, 6, "c", 0, "filler"),
+		]);
+		expect(crossfadeCuts(tight).size).toBe(0);
+		// With 0.7 s left, the fade runs on and stays clear of the end.
+		const roomy = build([
+			shot(0, 3, "b", 4.3, "filler"),
+			shot(3, 6, "c", 0, "filler"),
+		]);
+		const [fade] = fades(roomy);
+		expect(fade).toBeDefined();
+		expect(sec(fade.trimEnd)).toBeGreaterThanOrEqual(
+			TRANSITIONS.endMarginSec - 0.001,
+		);
+	});
+
+	test("moving a cut can't play a clip into its last moment", () => {
+		const t = build([shot(0, 3, "b", 4.7), shot(3, 6, "c", 1)]);
+		// b ends at 7.7 of 8 s: 0.3 s left. Another 0.1 s would leave 0.2 s,
+		// inside the 0.25 s margin.
+		expect("error" in nudgeCut({ tracks: t, index: 0, deltaSec: 0.1 })).toBe(
+			true,
+		);
+	});
+
+	test("plans leave the end of each clip alone", () => {
+		const asset = { type: "video", duration: 4 } as MediaAsset;
+		expect(clipDuration(asset)).toBeCloseTo(4 - CLIP_END_MARGIN_SEC, 6);
 	});
 });

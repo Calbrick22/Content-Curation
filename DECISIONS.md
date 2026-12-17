@@ -2,6 +2,14 @@
 
 Choices made while building Daily Cut, with the reason for each. Newest phase at the top.
 
+## Fix: frozen frames at transitions
+
+Reported from the phone: some transitions stuck on a still of the outgoing clip. Two causes, both confirmed in code; the fixes are checked in the browser but not yet on your footage.
+
+- **One clip in two places at once.** A cut from a clip to a later part of the same clip got a crossfade, so two pieces of that clip overlapped. The player keeps one decoder per clip (`VideoCache`, keyed by media), so the two requests cancel each other and one gets the last decoded frame. Now a crossfade is never built between two parts of one clip. The draft doesn't ask for one, and the phone editor's fade switch says why. A decoder per shot would also fix it, but on a phone that means one decoder for every shot.
+- **Clip length included the sound.** On import, a video's length was the file's longest track. Phone clips often carry sound a little past the last frame, and footage planned in that gap played as a still. Import now uses the video track's own length; a test clip with 5 s of picture and 5.6 s of sound now reads as 5 s, where it used to read 5.6. Clips already imported keep their old length, so plans and fades also leave the last 0.25 s of every clip alone (`CLIP_END_MARGIN_SEC`, `TRANSITIONS.endMarginSec`), and moving a cut in the phone editor stops there too.
+- Checked: 134 unit tests, and `check-end-to-end.cjs` on Pixel 7 with two such clips. It now also asserts that no clip is on screen twice at once and reports each clip's length.
+
 ## Smoother drafts when nothing clearly matches
 
 Asked for, after the first test on a phone: with few clips the draft cut back and forth between the same clips every couple of seconds and the cuts felt clunky. Where no clip clearly fits what's being said, the edit should favour smooth flow over matching.

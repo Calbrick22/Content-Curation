@@ -19,6 +19,7 @@ import {
 	motionOf,
 	refreshTransitions,
 	setCrossfades,
+	TRANSITIONS,
 	withMotion,
 } from "@/ai/transitions";
 import type { SubtitleStyleOverrides } from "@/subtitles/types";
@@ -162,7 +163,11 @@ export function nudgeCut({
 	if (left.duration + delta < minShot || right.duration - delta < minShot) {
 		return { error: "A shot can't be shorter than half a second." };
 	}
-	if (left.type === "video" && left.trimEnd - delta < 0) {
+	if (
+		left.type === "video" &&
+		left.trimEnd - delta <
+			mediaTimeFromSeconds({ seconds: TRANSITIONS.endMarginSec })
+	) {
 		return { error: `${left.name} has no more footage after this point.` };
 	}
 	if (right.type === "video" && right.trimStart + delta < 0) {
@@ -220,6 +225,12 @@ export function setFadeInto({
 		return { error: "There's no cut there." };
 	const cuts = crossfadeCuts(tracks);
 	if (on) {
+		if (shots[index - 1].mediaId === shots[index].mediaId) {
+			return {
+				error:
+					"Both shots come from the same clip, so they can't fade into each other.",
+			};
+		}
 		if (!buildCrossfade({ shots, index, fps })) {
 			return {
 				error:

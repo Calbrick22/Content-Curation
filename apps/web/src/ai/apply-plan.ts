@@ -142,20 +142,22 @@ export interface DraftTimelineInput {
 	showCaptions?: boolean;
 	showTitle?: boolean;
 	/**
-	 * Which cuts crossfade. "auto": where no clip clearly fits either side,
-	 * and where a clip cuts to itself. Default "auto".
+	 * Which cuts crossfade. "auto": where no clip clearly fits either side.
+	 * Default "auto".
 	 */
 	crossfades?: "auto" | "all" | "none";
 	/** A slow zoom on every shot, alternating in and out. Default true. */
 	motion?: boolean;
 }
 
-/** True when the cut into `next` should be soft rather than a hard cut. */
+/**
+ * True when the cut into `next` should be soft rather than a hard cut. Never
+ * between two parts of the same clip (see buildCrossfade).
+ */
 export function wantsCrossfade(previous: PlanShot, next: PlanShot): boolean {
 	return (
-		previous.matchType === "filler" ||
-		next.matchType === "filler" ||
-		previous.clipId === next.clipId
+		previous.clipId !== next.clipId &&
+		(previous.matchType === "filler" || next.matchType === "filler")
 	);
 }
 
