@@ -2,6 +2,15 @@
 
 Choices made while building Daily Cut, with the reason for each. Newest phase at the top.
 
+## Auto-edit v2, step 1: footage analysis
+
+Asked for after the freeze report: rethink how the draft picks clips and orders them, not just patch the cuts. The plan is in `docs/auto-edit-v2.md`. In short: understand each clip first (what parts are steady, shaky, dark, blurry, where it changes scene), split the voiceover into beats, then plan the whole video at once instead of sentence by sentence. Each step is switched off until it beats the current planner in the eval.
+
+- **Done so far: footage analysis** (`apps/web/src/ai/footage/`). Each clip is decoded at 4 frames a second, 72×128 grey, and every frame gets brightness, contrast and sharpness. Each pair of frames gets how far the picture moved and how much changed that movement can't explain. A big unexplained change is a scene cut. Each clip becomes a list of moments, each marked still, moving or shaky, with a quality score from 0 to 1.
+- It runs on the phone with no model and nothing sent anywhere: about 0.2 s for a 4 s clip in desktop Chromium.
+- **Checked** in the browser with `scripts/check-footage-analysis.cjs` on six made-up clips: steady, pan, shake, blur, dark, and a cut from one scene to another at 3 s. Each was told apart (quality 1, 1, 0.4, 0.62, 0.05; the scene cut found at 3.0 s). The sharpness scale was set from those decoded clips (`sharpEnough` 0.004 → 0.03); 9 unit tests cover the maths on synthetic frames.
+- **Not yet used by the draft.** The numbers are tuned on made-up clips, and phone footage will move them. A plain wall or sky looks "soft" to the sharpness measure. Next: a day export, so real days can tune these numbers and a whole-video eval can score drafts.
+
 ## Fix: frozen frames at transitions
 
 Reported from the phone: some transitions stuck on a still of the outgoing clip. Two causes, both confirmed in code; the fixes are checked in the browser but not yet on your footage.

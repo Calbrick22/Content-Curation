@@ -1,3 +1,4 @@
+import { analyseClip } from "@/ai/footage/analyse-clip";
 import { EditorCore } from "@/core";
 
 /**
@@ -7,7 +8,11 @@ import { EditorCore } from "@/core";
  */
 declare global {
 	interface Window {
-		__dailyCut?: { editor: EditorCore };
+		__dailyCut?: {
+			editor: EditorCore;
+			/** Footage analysis (auto-edit v2), for browser checks. */
+			analyseClip: typeof analyseClip;
+		};
 	}
 }
 
@@ -18,5 +23,5 @@ export function exposeEditorForChecks(): void {
 	} catch {
 		return;
 	}
-	window.__dailyCut = { editor: EditorCore.getInstance() };
+	window.__dailyCut = { editor: EditorCore.getInstance(), analyseClip };
 }
