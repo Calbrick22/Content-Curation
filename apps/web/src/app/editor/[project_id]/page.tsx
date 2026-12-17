@@ -15,8 +15,8 @@ import { EditorProvider } from "@/components/providers/editor-provider";
 import { MigrationDialog } from "@/project/components/migration-dialog";
 import { usePanelStore } from "@/editor/panel-store";
 import { usePasteMedia } from "@/media/use-paste-media";
-import { MobileGate } from "@/components/editor/mobile-gate";
-import { useMemo, useState } from "react";
+import { MobileEditor } from "@/daily/components/mobile-editor";
+import { useEffect, useMemo, useState } from "react";
 import { useEditor } from "@/editor/use-editor";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -37,9 +37,20 @@ export default function Editor() {
 	const params = useParams();
 	const projectId = params.project_id as string;
 
+	const layout = useEditorLayoutChoice();
+	if (layout === null) return null;
+
 	return (
-		<MobileGate>
-			<EditorProvider projectId={projectId}>
+		<EditorProvider projectId={projectId}>
+			{layout.mode === "phone" ? (
+				<>
+					<MobileEditor
+						projectId={projectId}
+						onOpenFullEditor={layout.openFullEditor}
+					/>
+					<MigrationDialog />
+				</>
+			) : (
 				<div className="bg-background flex h-screen w-screen flex-col overflow-hidden">
 					<DegradedRendererBanner />
 					<EditorHeader />
@@ -48,9 +59,35 @@ export default function Editor() {
 					</div>
 					<MigrationDialog />
 				</div>
-			</EditorProvider>
-		</MobileGate>
+			)}
+		</EditorProvider>
 	);
+}
+
+const FULL_EDITOR_KEY = "dailyCut.fullEditor";
+
+/**
+ * Phones get the simple editor (watch, swap, nudge, captions, export).
+ * "Full editor" switches to the desktop layout for this visit only.
+ */
+function useEditorLayoutChoice(): {
+	mode: "phone" | "full";
+	openFullEditor: () => void;
+} | null {
+	const [mode, setMode] = useState<"phone" | "full" | null>(null);
+	useEffect(() => {
+		const narrow = window.matchMedia("(max-width: 1023px)").matches;
+		const chosen = window.sessionStorage.getItem(FULL_EDITOR_KEY) === "1";
+		setMode(narrow && !chosen ? "phone" : "full");
+	}, []);
+	if (mode === null) return null;
+	return {
+		mode,
+		openFullEditor: () => {
+			window.sessionStorage.setItem(FULL_EDITOR_KEY, "1");
+			setMode("full");
+		},
+	};
 }
 
 function DegradedRendererBanner() {

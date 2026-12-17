@@ -10,7 +10,9 @@ A personal app for a faceless daily-journal TikTok account. Each day: pick the c
 - **Phase 1 (done):** the Today screen (`/today`): add the day's clips, record a voiceover in the app, and get a word-timed transcript on the device.
 - **Phase 2 (done):** the AI modules. "Build my draft" on the Today screen describes each clip from a few still frames and plans which clip covers each part of the voiceover, using Claude through server routes behind a passcode. Plans are checked and repaired in code, with a simple draft made in code when the AI isn't available. The draft is listed on the Today screen; putting it on the timeline is Phase 3.
 - **On-device matching (done):** "Build my draft" now runs on the phone by default. An open-source image-text model (CLIP) scores how well each clip fits each sentence, and the planner picks clips from those scores. Nothing is uploaded or charged; the model downloads once (153 MB). The Claude path is still there as a paid option when the server has a key.
-- **Phases 3–5:** applying the draft to the timeline, mobile tweaks and deployment are still to come.
+- **Phase 3 (done):** the draft goes straight onto the timeline as one undoable step: 1080×1920 at 30 fps, the voiceover, the clips muted and cropped to fill, word-timed captions and a "Day N" title card.
+- **Phase 4 (done):** on a phone, "Review and export" opens a simple editor: watch and scrub, swap a shot's clip, move a cut, fix a caption, undo. Export makes an MP4 (H.264 and AAC) on the phone and opens the share sheet. History (`/days`) lists every day with its transcript and video, and the Today screen shows your streak.
+- **Phase 5:** deployment is still to come. The microphone needs HTTPS, so the app has to be hosted before it works on a phone.
 
 ## Running locally
 
@@ -43,6 +45,12 @@ With them set, the Draft step shows "Use Claude instead (paid)".
 cd apps/web && bun run test
 ```
 
+Browser checks on emulated phones (start the app first; they print a JSON summary and save screenshots). `check-end-to-end.cjs` covers the whole day from clips to a shared MP4; it needs a WAV voiceover and some clips:
+
+```bash
+DEVICE="iPhone 15" VOICE_SECONDS=33 node scripts/check-end-to-end.cjs http://localhost:3000 voice.wav out/ clip1.mp4 clip2.mp4
+```
+
 ```bash
 cd apps/web && bun run fixtures && bun run eval
 ```
@@ -60,3 +68,5 @@ cd apps/web && bun run fixtures -- --footage photos && bun run eval -- --planner
 ## Credits
 
 Daily Cut is built on [OpenCut Classic](https://github.com/opencut-app/opencut-classic) by the OpenCut team, starting from commit `cf5e79e`, under the MIT licence (see `LICENSE`). OpenCut's maintained rewrite lives at [opencut-app/opencut](https://github.com/opencut-app/opencut).
+
+Exports use [Mediabunny](https://mediabunny.dev); where the browser can't encode AAC audio, its [AAC encoder extension](https://www.npmjs.com/package/@mediabunny/aac-encoder) (MPL-2.0, built from FFmpeg's encoder) is loaded. On-device matching uses [CLIP](https://huggingface.co/Xenova/clip-vit-base-patch32) (MIT) through [Transformers.js](https://huggingface.co/docs/transformers.js).

@@ -62,11 +62,12 @@ export async function listActiveDays(): Promise<DayRecord[]> {
 export async function findToday(): Promise<{
 	today: DayRecord | null;
 	nextDayNumber: number;
+	days: DayRecord[];
 }> {
 	const days = await listActiveDays();
 	const todayKey = toLocalDateKey();
 	const today = days.find((day) => day.date === todayKey) ?? null;
-	return { today, nextDayNumber: days.length + 1 };
+	return { today, nextDayNumber: days.length + 1, days };
 }
 
 export async function startToday(): Promise<DayRecord> {

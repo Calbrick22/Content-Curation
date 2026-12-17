@@ -1,6 +1,7 @@
 import EventEmitter from "eventemitter3";
 
 import {
+	canEncodeAudio,
 	Output,
 	Mp4OutputFormat,
 	WebMOutputFormat,
@@ -108,17 +109,15 @@ export class SceneExporter extends EventEmitter<SceneExporterEvents> {
 
 		let audioSource: AudioBufferSource | null = null;
 		if (this.shouldIncludeAudio && this.audioBuffer) {
-			let audioCodec: "aac" | "opus" = this.format === "webm" ? "opus" : "aac";
-
-			if (audioCodec === "aac" && typeof AudioEncoder !== "undefined") {
-				const { supported } = await AudioEncoder.isConfigSupported({
-					codec: "mp4a.40.2",
-					sampleRate: this.audioBuffer.sampleRate,
-					numberOfChannels: this.audioBuffer.numberOfChannels,
-					bitrate: 192000,
-				});
-				if (!supported) audioCodec = "opus";
-			}
+			const audioCodec: "aac" | "opus" =
+				this.format === "webm"
+					? "opus"
+					: (await ensureAacEncoder({
+								sampleRate: this.audioBuffer.sampleRate,
+								numberOfChannels: this.audioBuffer.numberOfChannels,
+							}))
+						? "aac"
+						: "opus";
 
 			audioSource = new AudioBufferSource({
 				codec: audioCodec,
@@ -167,5 +166,34 @@ export class SceneExporter extends EventEmitter<SceneExporterEvents> {
 
 		this.emit("complete", buffer);
 		return buffer;
+	}
+}
+
+let aacEncoderRegistered = false;
+
+/**
+ * MP4s need AAC audio to play in Photos and upload to TikTok, but some
+ * browsers can't encode AAC (Linux Chromium; some Safari versions). Then a
+ * WASM build of FFmpeg's AAC encoder is loaded, once. Opus is the last resort.
+ */
+async function ensureAacEncoder({
+	sampleRate,
+	numberOfChannels,
+}: {
+	sampleRate: number;
+	numberOfChannels: number;
+}): Promise<boolean> {
+	if (aacEncoderRegistered) return true;
+	try {
+		if (await canEncodeAudio("aac", { sampleRate, numberOfChannels })) {
+			return true;
+		}
+		const { registerAacEncoder } = await import("@mediabunny/aac-encoder");
+		registerAacEncoder();
+		aacEncoderRegistered = true;
+		return true;
+	} catch (error) {
+		console.warn("No AAC encoder; exporting Opus audio instead.", error);
+		return false;
 	}
 }

@@ -21,6 +21,8 @@ import type { TranscriptionProgress } from "@/transcription/types";
 import { cn } from "@/utils/ui";
 import { DEFAULT_LOGO_URL } from "@/site/brand";
 import { MAX_VOICEOVER_SECONDS } from "../config";
+import { toLocalDateKey } from "../day-store";
+import { currentStreak } from "../history";
 import {
 	addClips,
 	findToday,
@@ -48,6 +50,7 @@ export function TodayScreen() {
 	const [loading, setLoading] = useState(true);
 	const [day, setDay] = useState<DayRecord | null>(null);
 	const [nextDayNumber, setNextDayNumber] = useState(1);
+	const [pastDays, setPastDays] = useState<DayRecord[]>([]);
 	const [addingCount, setAddingCount] = useState(0);
 	const [savingVoice, setSavingVoice] = useState(false);
 	const [transcription, setTranscription] =
@@ -82,6 +85,7 @@ export function TodayScreen() {
 				if (cancelled) return;
 				setDay(result.today);
 				setNextDayNumber(result.nextDayNumber);
+				setPastDays(result.days.filter((item) => item !== result.today));
 			} catch (error) {
 				toast.error("Couldn't load today", {
 					description: errorMessage(error),
@@ -192,6 +196,10 @@ export function TodayScreen() {
 	}
 
 	const dayNumber = day?.dayNumber ?? nextDayNumber;
+	const streak = currentStreak({
+		days: day ? [...pastDays, day] : pastDays,
+		today: toLocalDateKey(),
+	});
 	const dateLabel = new Intl.DateTimeFormat("en-GB", {
 		weekday: "long",
 		day: "numeric",
@@ -223,10 +231,13 @@ export function TodayScreen() {
 						</div>
 					</div>
 					<Link
-						href="/projects"
-						className="text-muted-foreground text-sm underline-offset-4 hover:underline"
+						href="/days"
+						className="flex flex-col items-end text-sm underline-offset-4 hover:underline"
 					>
-						All projects
+						<span className="font-medium" data-testid="streak">
+							{streak > 0 ? `${streak}-day streak` : "Start a streak"}
+						</span>
+						<span className="text-muted-foreground text-xs">History</span>
 					</Link>
 				</header>
 
@@ -481,7 +492,7 @@ export function TodayScreen() {
 					{canOpenEditor && day ? (
 						<Button asChild className="h-12 w-full gap-2 rounded-xl text-base">
 							<Link href={`/editor/${day.projectId}`}>
-								Open in editor
+								{day.draft?.appliedAt ? "Review and export" : "Open in editor"}
 								<ArrowRight className="size-5" />
 							</Link>
 						</Button>

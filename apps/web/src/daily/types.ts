@@ -60,6 +60,8 @@ export interface DayRecord {
 	transcript: DayTranscript | null;
 	/** Missing on records from before the AI draft existed. */
 	draft?: DayDraft | null;
+	/** When the finished video was last made (it is kept in daily-cut-exports). */
+	exportedAt?: string;
 	/** Every AI call made for this day, for the cost panel. */
 	aiUsage?: AiUsage[];
 	createdAt: string;

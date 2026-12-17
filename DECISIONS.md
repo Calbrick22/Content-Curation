@@ -2,6 +2,55 @@
 
 Choices made while building Daily Cut, with the reason for each. Newest phase at the top.
 
+## Phases 3 and 4: timeline, phone editor, export, history
+
+Asked for: get the app to a functional state end to end, so it can be tested on a phone as a whole.
+
+### Laying the draft on the timeline (Phase 3)
+- `apps/web/src/ai/apply-plan.ts` builds the whole timeline from the plan and applies it as **one undoable step**: a batch of the existing `UpdateProjectSettingsCommand` (1080×1920, 30 fps) and a small `ReplaceSceneTracksCommand` that swaps the scene's tracks and puts the old ones back on undo.
+- Why not one `InsertElementCommand` per element, like the captions importer: inserting the first clip resizes the canvas to that clip and sets the project's frame rate from it, and auto-placement can nudge elements that touch. Building the tracks directly avoids both and is easy to test.
+- Cut times are snapped to frames **once**, and each cut is shared by the shots either side, so shots never gap or overlap. Tests check every cut is within half a frame of the plan (worst seen in the browser: 16.7 ms).
+- Clips are muted per clip (so one can be turned back on) and scaled to fill 9:16. The renderer fits sources inside the canvas, so the fill scale is cover ÷ contain.
+- Captions come from the word timings: up to 3 words or 16 characters, broken at sentence ends, commas and pauses of 0.35 s or more, and held across short pauses so they don't flicker. They're bold white on a translucent dark box, 30% up from the bottom and with a wider right margin, which keeps them clear of TikTok's caption area and buttons. Text stroke isn't supported by the editor's text elements, so the box gives contrast instead.
+- A "Day N" title card shows for the first 2.5 s. Claude drafts add their title under it; on-device drafts don't write a title, so it's just "Day N".
+- The draft goes on the timeline as soon as it's built. Rebuilding asks before replacing only if the timeline was changed since (a fingerprint of the tracks is saved when the draft is laid out). Timestamps didn't work for this, because autosave touches them.
+- Tests: Bun couldn't load the editor's WASM core, which is why two upstream test files always failed. `scripts/bun-text-loader.ts` now instantiates it for tests. One upstream test built a time from 2.5 ticks (times must be whole ticks); it now uses whole numbers with the same overlap.
+
+### Phone editor (Phase 4)
+- The editor route used to show "Desktop only" on phones. Under 1024 px wide it now shows a **phone editor** (`daily/components/mobile-editor.tsx`) built on the same editor core and preview. It does the four tweaks from the brief and nothing else:
+  - **Scrub and play:** a large play button and a full-width scrubber under the preview.
+  - **Swap a shot's clip:** tap a shot, then "Swap clip" and pick from the day's clips. The shot keeps its place and length; the new clip plays from the same point if it's long enough, else from as late as it can. A clip shorter than the shot is refused with a message.
+  - **Nudge a cut:** "Cut before" and "Cut after", 0.1 s (3 frames) per tap. The shot on the left plays on into its footage and the one on the right starts later into its own. It stops at the edge of the footage and won't make a shot shorter than 0.5 s.
+  - **Edit caption text:** the Captions tab lists every caption and the title card; editing re-wraps and re-centres it. Emptying a caption removes it.
+- Every tweak is one undo step, with undo and redo buttons in the header. "Full editor" switches to the desktop layout for the rest of the visit.
+- The tweaks are pure functions (`daily/tweaks.ts`) with unit tests; the screen only applies their result.
+
+### Export and share (Phase 4)
+- "Export" renders a 1080×1920, 30 fps MP4 on the device using the existing exporter, at "high" quality (about 6 Mbit/s; a 33 s video was 25 MB).
+- **Audio is AAC.** The exporter fell back to Opus when the browser couldn't encode AAC. Opus-in-MP4 doesn't reliably play in iPhone Photos or upload to TikTok. Some browsers lack an AAC encoder (Linux Chromium; Safari support varies), so it now loads Mediabunny's official AAC encoder extension (`@mediabunny/aac-encoder`, MPL-2.0, a WASM build of FFmpeg's encoder) only when the browser has none. Opus is still the last resort.
+- The finished video is kept on the device (IndexedDB, latest export per day) so History can share it again without re-rendering.
+- "Share to TikTok…" calls the Web Share API with the file, which opens the phone's share sheet; where file sharing isn't supported it downloads instead. Sharing needs a tap, so it's a separate button after the export finishes rather than automatic.
+
+### History and streak (Phase 4)
+- `/days` lists every day, newest first: day number, date, status (clips only, voiceover recorded, draft ready, video made), the transcript, a link to its project, and its video.
+- A day counts towards the streak once its voiceover is recorded (or it has a video). Today not done yet doesn't break the streak until midnight. The Today screen shows the current streak and links to History.
+- The PWA manifest already existed; it now has a 512 px icon, which Android needs to offer "Install app".
+
+### Verification
+- Unit tests: 109 pass, 0 fail (`bun test src/ai src/app/api scripts src/timeline src/fps src/daily src/animation`).
+- `scripts/check-draft-timeline.cjs` (emulated iPhone 15): the laid-out timeline matched the saved plan to within half a frame for all 13 shots; one undo removed the whole draft (0 elements left) and redo restored it; a rebuild asked first only after a tweak; the timeline came back intact when reopened in the editor.
+- `scripts/check-end-to-end.cjs`, run on emulated **iPhone 15** and **Pixel 7** with the day-01 photo clips and a 33 s spoken voiceover:
+  - Swapped a clip, moved a cut, undid both and redid, edited a caption, scrubbed and played.
+  - Exported and checked the file with ffprobe: H.264 1080×1920 30 fps, AAC 44.1 kHz, 33.2 s, 25 MB.
+  - The share sheet was given the MP4. Navigator.share is stubbed in this check, because headless Chromium has no share sheet.
+  - History showed "Video made", and the streak was 1 day. No console errors.
+  - I looked at screenshots of every screen and at frames from the exported video.
+- Timings on the server's CPU (headless, software encoding): transcription 20 s, draft 10–11 s, **export 3 minutes** for 33 s of video. A phone encodes H.264 in hardware, so export should be faster there, but that is **not measured**.
+
+### Not tested yet
+- A real phone. In particular: export speed and memory on iOS Safari, whether iOS Safari's WebCodecs handles the export at all, and the real share sheet handing the file to TikTok.
+- The app isn't deployed; the microphone needs HTTPS, so a phone can't use it until it is (Phase 5).
+
 ## On-device matching (after Phase 2)
 
 Asked for: a draft that runs on the phone for the most part, to see how capable it is before deciding on any external calls. External calls to hosted open-source models, and face flagging, are left for later.
@@ -47,7 +96,7 @@ Asked for: a draft that runs on the phone for the most part, to see how capable 
 ### Not done
 - External calls for unsure sentences (hosted open models or a home Ollama server): left for later, as asked. The unsure list is the hook.
 - Face flagging: later, as asked. On-device drafts treat every clip as usable.
-- No title or caption overlays on on-device drafts (Claude wrote those).
+- On-device drafts have no written title or text overlays (Claude wrote those). They do get captions and a "Day N" title card, added when the draft is laid out (Phase 3).
 
 ## Phase 2: AI modules
 

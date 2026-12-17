@@ -41,6 +41,12 @@
 			"density": "4.0"
 		},
 		{
+			"src": "/icons/android-icon-512x512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "any"
+		},
+		{
 			"src": "/icons/icon.svg",
 			"sizes": "any",
 			"type": "image/svg+xml"
@@ -48,5 +54,6 @@
 	],
 	"short_name": "Daily Cut",
 	"background_color": "#111111",
-	"theme_color": "#111111"
+	"theme_color": "#111111",
+	"id": "/today"
 }
