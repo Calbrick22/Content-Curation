@@ -17,7 +17,9 @@ const MIME_TYPE_PREFERENCE = [
 
 function pickMimeType(): string | undefined {
 	if (typeof MediaRecorder === "undefined") return undefined;
-	return MIME_TYPE_PREFERENCE.find((type) => MediaRecorder.isTypeSupported(type));
+	return MIME_TYPE_PREFERENCE.find((type) =>
+		MediaRecorder.isTypeSupported(type),
+	);
 }
 
 function describeMicrophoneError(error: unknown): string {
@@ -28,7 +30,10 @@ function describeMicrophoneError(error: unknown): string {
 		if (error.name === "NotAllowedError" || error.name === "SecurityError") {
 			return "Microphone access is blocked. Allow it for this site in your browser settings, then try again.";
 		}
-		if (error.name === "NotFoundError" || error.name === "OverconstrainedError") {
+		if (
+			error.name === "NotFoundError" ||
+			error.name === "OverconstrainedError"
+		) {
 			return "No microphone was found.";
 		}
 		if (error.name === "NotReadableError") {
@@ -93,7 +98,10 @@ export function useVoiceRecorder({
 		setError(null);
 		setElapsedSec(0);
 
-		if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+		if (
+			!navigator.mediaDevices?.getUserMedia ||
+			typeof MediaRecorder === "undefined"
+		) {
 			setStatus("error");
 			setError(
 				window.isSecureContext
@@ -151,7 +159,10 @@ export function useVoiceRecorder({
 				setError("Nothing was recorded. Try again.");
 				return;
 			}
-			onRecordedRef.current({ blob: new Blob(chunks, { type }), mimeType: type });
+			onRecordedRef.current({
+				blob: new Blob(chunks, { type }),
+				mimeType: type,
+			});
 		};
 
 		// Level meter and timer.
@@ -180,7 +191,9 @@ export function useVoiceRecorder({
 		// Keep the screen on while talking, where supported.
 		const wakeLock = (
 			navigator as Navigator & {
-				wakeLock?: { request: (type: "screen") => Promise<WakeLockSentinelLike> };
+				wakeLock?: {
+					request: (type: "screen") => Promise<WakeLockSentinelLike>;
+				};
 			}
 		).wakeLock;
 		wakeLock

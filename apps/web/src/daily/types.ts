@@ -38,6 +38,10 @@ export interface DayDraft {
 	/** On-device drafts: how each sentence was matched, for the draft card. */
 	notes?: SentenceNote[];
 	createdAt: string;
+	/** When the draft was laid out on the timeline. */
+	appliedAt?: string;
+	/** The timeline as laid out, to tell whether it has been tweaked since. */
+	appliedFingerprint?: string;
 }
 
 /**

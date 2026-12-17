@@ -10,7 +10,13 @@ import type { AiStep } from "@/ai/schemas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { MediaAsset } from "@/media/types";
-import { buildDayDraft, type DraftMode, isDraftCurrent } from "../day-session";
+import {
+	applyDayDraft,
+	buildDayDraft,
+	type DraftMode,
+	hasTimelineTweaks,
+	isDraftCurrent,
+} from "../day-session";
 import type { DayRecord } from "../types";
 
 type Blocked = { reason: "locked" | "not-configured"; message: string } | null;
@@ -78,6 +84,14 @@ export function DraftStep({
 		reason?: string;
 	}) => {
 		if (!day) return;
+		if (
+			hasTimelineTweaks({ day }) &&
+			!window.confirm(
+				"Rebuilding replaces the timeline, including changes you made in the editor. Rebuild anyway?",
+			)
+		) {
+			return;
+		}
 		setError(null);
 		setBlocked(null);
 		setProgress({ stage: "checking" });
@@ -95,6 +109,24 @@ export function DraftStep({
 			}
 		} finally {
 			setProgress(null);
+		}
+	};
+
+	const [applying, setApplying] = useState(false);
+	const layOut = async () => {
+		if (!day) return;
+		setError(null);
+		setApplying(true);
+		try {
+			onDayChange(await applyDayDraft({ day }));
+		} catch (caught) {
+			setError(
+				caught instanceof Error
+					? caught.message
+					: "Couldn't lay out the draft.",
+			);
+		} finally {
+			setApplying(false);
 		}
 	};
 
@@ -253,6 +285,21 @@ export function DraftStep({
 							</p>
 						</div>
 					</div>
+					{draft.appliedAt ? (
+						<p className="text-sm" data-testid="draft-applied">
+							On your timeline with captions and a title card. Open the editor
+							to watch it and make changes.
+						</p>
+					) : (
+						<Button
+							variant="outline"
+							disabled={applying || disabled}
+							onClick={() => void layOut()}
+						>
+							{applying && <Loader2 className="size-4 animate-spin" />}
+							Put this draft on the timeline
+						</Button>
+					)}
 					{stale && (
 						<p className="text-sm text-amber-600 dark:text-amber-400">
 							Your clips or voiceover changed since this draft. Rebuild it to

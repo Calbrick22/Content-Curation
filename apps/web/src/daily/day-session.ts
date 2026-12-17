@@ -4,6 +4,11 @@ import {
 	type DraftProgress,
 	type DraftResult,
 } from "@/ai/build-draft";
+import {
+	applyDraftToTimeline,
+	timelineHasContent,
+	tracksFingerprint,
+} from "@/ai/apply-plan";
 import { buildDraftOnDevice } from "@/ai/local/build-on-device";
 import type { TimedTranscript } from "@/ai/schemas";
 import { EditorCore } from "@/core";
@@ -362,9 +367,74 @@ export async function buildDayDraft({
 		notes: result.notes,
 		createdAt: new Date().toISOString(),
 	};
-	return saveDay({
+	const saved = await saveDay({
 		...day,
 		draft,
 		aiUsage: [...(day.aiUsage ?? []), ...result.usage],
+	});
+	return applyDayDraft({ day: saved });
+}
+
+/**
+ * True when rebuilding would throw away work: the timeline has something on
+ * it that isn't the last draft exactly as it was laid out.
+ */
+export function hasTimelineTweaks({ day }: { day: DayRecord }): boolean {
+	const editor = EditorCore.getInstance();
+	const project = editor.project.getActiveOrNull();
+	if (!project || project.metadata.id !== day.projectId) return false;
+	if (!timelineHasContent(editor)) return false;
+	return (
+		tracksFingerprint(editor.scenes.getActiveScene().tracks) !==
+		day.draft?.appliedFingerprint
+	);
+}
+
+/**
+ * Lays the day's draft out on its timeline (replacing what was there, as one
+ * undoable step) and saves the project.
+ */
+export async function applyDayDraft({
+	day,
+}: {
+	day: DayRecord;
+}): Promise<DayRecord> {
+	await openDay({ day });
+	const draft = day.draft;
+	const voice = getVoiceoverAsset({ day });
+	if (!draft || !voice || !day.voiceover || !day.transcript) {
+		throw new Error("Build a draft first.");
+	}
+	const editor = EditorCore.getInstance();
+	const tracks = applyDraftToTimeline({
+		editor,
+		input: {
+			plan: draft.plan,
+			clips: getDayClips({ day }).map((clip) => ({
+				id: clip.id,
+				name: clip.name,
+				type: clip.type === "image" ? "image" : "video",
+				durationSec: clip.duration,
+				width: clip.width,
+				height: clip.height,
+			})),
+			voiceover: {
+				id: voice.id,
+				name: voice.name,
+				durationSec: day.voiceover.durationSec,
+			},
+			words: day.transcript.words,
+			dayLabel: `Day ${day.dayNumber}`,
+			canvasSize: DAY_CANVAS_SIZE,
+		},
+	});
+	await editor.project.saveCurrentProject();
+	return saveDay({
+		...day,
+		draft: {
+			...draft,
+			appliedAt: new Date().toISOString(),
+			appliedFingerprint: tracksFingerprint(tracks),
+		},
 	});
 }

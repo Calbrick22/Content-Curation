@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { exposeEditorForChecks } from "@/diagnostics/expose-editor";
 import { useEditor } from "@/editor/use-editor";
 import type { MediaAsset } from "@/media/types";
 import type { TranscriptionProgress } from "@/transcription/types";
@@ -73,6 +74,7 @@ export function TodayScreen() {
 
 	useEffect(() => {
 		let cancelled = false;
+		exposeEditorForChecks();
 		(async () => {
 			try {
 				const result = await findToday();
