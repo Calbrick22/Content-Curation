@@ -45,14 +45,16 @@ Most of the quality comes from the footage. The Today screen can suggest what to
 ## How it gets tuned
 
 The test days in `fixtures/days/` are stills turned into short videos, which can't show shake, motion or long clips. Tuning needs real days:
-- **Day export for tuning:** a button that saves a day's analysis rather than its videos: the transcript, small frames (about 2 per second, 160 px), moment data and clip lengths. That's a few MB, small enough to commit to `fixtures/real-days/`. Video never leaves the phone unless you choose to send this file.
-- The eval scores whole videos as well as matches: quality of the moments used, variety, stutters (must be 0), shot-length spread, continuity at cuts.
-- You rate a few exported drafts (1 to 5, plus a note) so the scores can be checked against your taste.
+- **Day export for tuning** (built): in the phone editor, Export, "Help tune the auto-edit". It saves a day's analysis rather than its videos: the transcript, small frames (about 2 per second, 256 px), the per-frame analysis numbers, the matching model's vectors, the draft, the cut as you left it, and a rating with a note. About 0.5 MB for 45 s of footage. Video and voice never leave the phone, and the file goes only where you share it. Format in `apps/web/src/daily/tuning-format.ts`.
+- Files go in `fixtures/real-days/`, which git ignores because this repository is public (see the README there).
+- **Whole-video eval** (built, `scripts/eval/video-metrics.ts`): quality of the footage on screen, seconds of poor or shaky footage, stutters (replays within 10 s plus jump cuts; 0 when there's enough footage), scene changes inside shots, shot-length spread, brightness change at cuts. It runs on the made-up days too, from ffmpeg frames. `bun run eval -- --planner local --real` replays the planner on real days. It puts the phone's draft and your final cut beside the replay, with how much of each matches the final cut.
+- **Baseline (v1 planner, made-up days):** footage quality 0.72, 25 stutters. Most come from days with too little footage (day 3 has 0.3x the voiceover's length), but days 1 and 2 have enough and still stutter 4 times each.
+- Ratings (1 to 5, plus a note) come with each file, so the scores can be checked against your taste.
 
 ## Milestones
 
-1. **Footage analysis** (stage 1), with tests on synthetic frames and a browser check on real video. *Started.*
-2. Day export for tuning, and the whole-video eval.
+1. **Footage analysis** (stage 1), with tests on synthetic frames and a browser check on generated video. *Done; thresholds still to check on real days.*
+2. **Day export for tuning, and the whole-video eval.** *Done.*
 3. Voiceover beats (stage 2).
 4. Whole-video planner (stage 3) behind a switch, compared with v1 on the eval and on your days.
 5. Transitions from the plan (stage 4), then make v2 the default.

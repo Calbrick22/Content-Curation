@@ -34,3 +34,7 @@ fixtures/days/.cache/
 
 # Vercel
 .vercel
+# Real days hold stills from your clips and your transcript. This repo is
+# public, so they stay out of git unless it is made private.
+fixtures/real-days/*
+!fixtures/real-days/README.md

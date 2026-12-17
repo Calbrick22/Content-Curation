@@ -37,6 +37,7 @@ import {
 	shareOrDownload,
 } from "../day-export";
 import { getDay } from "../day-store";
+import { TuningPanel } from "./tuning-panel";
 import {
 	hasFadeInto,
 	NUDGE_SEC,
@@ -636,7 +637,7 @@ function ExportSheet({
 			aria-modal="true"
 			aria-label="Export"
 		>
-			<div className="bg-background flex w-full flex-col gap-4 rounded-t-2xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+			<div className="bg-background flex max-h-[90dvh] w-full flex-col gap-4 overflow-y-auto rounded-t-2xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
 				<div>
 					<h2 className="text-lg font-semibold">Export Day {day.dayNumber}</h2>
 					<p className="text-muted-foreground text-sm">
@@ -716,6 +717,8 @@ function ExportSheet({
 						</Button>
 					</div>
 				)}
+
+				<TuningPanel day={day} disabled={working} />
 
 				<Button
 					variant="ghost"

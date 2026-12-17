@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T18:22:43.241Z",
+ "at": "2026-12-17T19:48:42.334Z",
  "planner": "local",
  "catalog": "labels",
  "model": "Xenova/clip-vit-base-patch32",
@@ -37,11 +37,11 @@
   }
  },
  "timing": {
-  "loadMs": 591.381066,
+  "loadMs": 554.8880569999999,
   "frames": 0,
   "frameMs": 0,
   "sentences": 42,
-  "textMs": 121.4981610000001
+  "textMs": 105.37759600000004
  },
  "prompts": {
   "clipAnalyst": "clip-analyst.v1",
@@ -70,7 +70,7 @@
   {
    "day": "01-launch-day",
    "run": 1,
-   "ms": 642,
+   "ms": 592,
    "scores": {
     "valid": true,
     "errors": [],
@@ -157,6 +157,29 @@
     "shots": 14,
     "faceSeconds": 0,
     "meanShotSec": 3.0385714285714287
+   },
+   "video": {
+    "shots": 14,
+    "durationSec": 42.54,
+    "shotSec": {
+     "mean": 3.0385714285714287,
+     "min": 2.1999999999999957,
+     "median": 2.8625000000000007,
+     "max": 4.905
+    },
+    "shotSpread": 0.22780696074711934,
+    "shortShots": 0,
+    "longShots": 0,
+    "quality": 0.9148057895934228,
+    "lowQualitySec": 0,
+    "shakySec": 0,
+    "replays": 4,
+    "jumpCuts": 0,
+    "stutters": 4,
+    "sceneCutsInShots": 0,
+    "clipsUsed": 8,
+    "clipsTotal": 8,
+    "brightnessJump": 0.07395811691171898
    },
    "plan": {
     "title": "",
@@ -377,6 +400,29 @@
     "faceSeconds": 0,
     "meanShotSec": 3.397
    },
+   "video": {
+    "shots": 10,
+    "durationSec": 33.97,
+    "shotSec": {
+     "mean": 3.397,
+     "min": 1.9600000000000009,
+     "median": 3.7575000000000003,
+     "max": 4.954999999999998
+    },
+    "shotSpread": 0.29459088519741977,
+    "shortShots": 0,
+    "longShots": 0,
+    "quality": 0.8291680350390184,
+    "lowQualitySec": 0,
+    "shakySec": 0,
+    "replays": 4,
+    "jumpCuts": 0,
+    "stutters": 4,
+    "sceneCutsInShots": 1,
+    "clipsUsed": 6,
+    "clipsTotal": 7,
+    "brightnessJump": 0.11970835705199992
+   },
    "plan": {
     "title": "",
     "shots": [
@@ -482,7 +528,7 @@
   {
    "day": "03-side-project-night",
    "run": 1,
-   "ms": 28,
+   "ms": 25,
    "scores": {
     "valid": true,
     "errors": [],
@@ -595,6 +641,29 @@
     "shots": 23,
     "faceSeconds": 0,
     "meanShotSec": 2.1571739130434784
+   },
+   "video": {
+    "shots": 23,
+    "durationSec": 49.615,
+    "shotSec": {
+     "mean": 2.1571739130434784,
+     "min": 1.5399999999999991,
+     "median": 2.1700000000000017,
+     "max": 2.5
+    },
+    "shotSpread": 0.10898025951465146,
+    "shortShots": 0,
+    "longShots": 0,
+    "quality": 0.8865557602789004,
+    "lowQualitySec": 3.765,
+    "shakySec": 0,
+    "replays": 13,
+    "jumpCuts": 0,
+    "stutters": 13,
+    "sceneCutsInShots": 0,
+    "clipsUsed": 6,
+    "clipsTotal": 6,
+    "brightnessJump": 0.13150486076297271
    },
    "plan": {
     "title": "",
@@ -820,7 +889,7 @@
   {
    "day": "04-bad-day",
    "run": 1,
-   "ms": 24,
+   "ms": 20,
    "scores": {
     "valid": true,
     "errors": [],
@@ -900,6 +969,29 @@
     "shots": 13,
     "faceSeconds": 0,
     "meanShotSec": 2.4107692307692306
+   },
+   "video": {
+    "shots": 13,
+    "durationSec": 31.34,
+    "shotSec": {
+     "mean": 2.4107692307692306,
+     "min": 1.7399999999999998,
+     "median": 2.29,
+     "max": 3.9650000000000034
+    },
+    "shotSpread": 0.2580038121902841,
+    "shortShots": 0,
+    "longShots": 0,
+    "quality": 0.6610849653868324,
+    "lowQualitySec": 6.55,
+    "shakySec": 0,
+    "replays": 0,
+    "jumpCuts": 0,
+    "stutters": 0,
+    "sceneCutsInShots": 1,
+    "clipsUsed": 7,
+    "clipsTotal": 7,
+    "brightnessJump": 0.2931024067975
    },
    "plan": {
     "title": "",
@@ -1033,7 +1125,7 @@
   {
    "day": "05-single-clip",
    "run": 1,
-   "ms": 13,
+   "ms": 11,
    "scores": {
     "valid": true,
     "errors": [],
@@ -1077,6 +1169,29 @@
     "shots": 5,
     "faceSeconds": 0,
     "meanShotSec": 3.353
+   },
+   "video": {
+    "shots": 5,
+    "durationSec": 16.765,
+    "shotSec": {
+     "mean": 3.353,
+     "min": 1.8049999999999997,
+     "median": 3.9350000000000005,
+     "max": 4.46
+    },
+    "shotSpread": 0.3345728076724065,
+    "shortShots": 0,
+    "longShots": 0,
+    "quality": 0.47965790776502165,
+    "lowQualitySec": 16.765,
+    "shakySec": 0,
+    "replays": 4,
+    "jumpCuts": 0,
+    "stutters": 4,
+    "sceneCutsInShots": 0,
+    "clipsUsed": 1,
+    "clipsTotal": 1,
+    "brightnessJump": 0
    },
    "plan": {
     "title": "",
@@ -1138,7 +1253,7 @@
   {
    "day": "06-one-sentence",
    "run": 1,
-   "ms": 9,
+   "ms": 7,
    "scores": {
     "valid": true,
     "errors": [],
@@ -1158,6 +1273,29 @@
     "shots": 2,
     "faceSeconds": 0,
     "meanShotSec": 3.5675
+   },
+   "video": {
+    "shots": 2,
+    "durationSec": 7.135,
+    "shotSec": {
+     "mean": 3.5675,
+     "min": 2.49,
+     "median": 3.5675,
+     "max": 4.645
+    },
+    "shotSpread": 0.3020322354590048,
+    "shortShots": 0,
+    "longShots": 0,
+    "quality": 0.5608942264876781,
+    "lowQualitySec": 4.645,
+    "shakySec": 0,
+    "replays": 0,
+    "jumpCuts": 0,
+    "stutters": 0,
+    "sceneCutsInShots": 0,
+    "clipsUsed": 2,
+    "clipsTotal": 6,
+    "brightnessJump": 0.17004199857025043
    },
    "plan": {
     "title": "",

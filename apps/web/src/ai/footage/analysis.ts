@@ -192,8 +192,10 @@ export function frameQuality(stats: FrameStats): number {
 
 // ---------------------------------------------------------------- moments
 
-interface Analysed {
+/** Per-frame numbers: all that moments are built from, and small enough to keep. */
+export interface Analysed {
 	stats: FrameStats[];
+	/** Between each frame and the one before it (one fewer than stats). */
 	changes: FrameChange[];
 }
 
@@ -273,13 +275,24 @@ export function findMoments(
 	durationSec: number,
 ): Moment[] {
 	if (frames.length === 0 || durationSec <= 0) return [];
-	const { stats, changes } = analyseFrames(frames);
+	return momentsFrom(analyseFrames(frames), durationSec);
+}
+
+/**
+ * Moments from per-frame numbers already worked out, so a saved analysis
+ * can be re-read with new settings without the frames.
+ */
+export function momentsFrom(
+	{ stats, changes }: Analysed,
+	durationSec: number,
+): Moment[] {
+	if (stats.length === 0 || durationSec <= 0) return [];
 
 	// Cut points: halfway between two frames whose picture jumps.
 	const cuts = [0];
 	for (const [i, change] of changes.entries()) {
 		if (change.residual > FOOTAGE_ANALYSIS.sceneCutResidual) {
-			cuts.push((frames[i].timeSec + frames[i + 1].timeSec) / 2);
+			cuts.push((stats[i].timeSec + stats[i + 1].timeSec) / 2);
 		}
 	}
 	cuts.push(durationSec);

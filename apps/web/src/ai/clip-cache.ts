@@ -18,12 +18,13 @@ const store = new IndexedDBAdapter<ClipDescription>({
 const SAMPLE_BYTES = 1024 * 1024;
 
 /**
- * SHA-256 of the file's size, type and its first, middle and last megabyte.
+ * SHA-256 of the file's size and its first, middle and last megabyte.
  * Hashing all of a long phone video would take seconds; this is enough to
- * tell clips apart.
+ * tell clips apart. Not the MIME type: a clip read back from the browser's
+ * storage comes without one, and the same clip must hash the same.
  */
 export async function clipContentHash(file: Blob): Promise<string> {
-	const parts: BlobPart[] = [`${file.size}:${file.type}:`];
+	const parts: BlobPart[] = [`${file.size}:`];
 	if (file.size <= SAMPLE_BYTES * 3) {
 		parts.push(file);
 	} else {

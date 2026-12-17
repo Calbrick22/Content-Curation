@@ -2,6 +2,37 @@
 
 Choices made while building Daily Cut, with the reason for each. Newest phase at the top.
 
+## Auto-edit v2, step 2: day export for tuning, and a whole-video eval
+
+So the auto-edit can be tuned on real days, not just the made-up ones.
+
+- **Tuning file from the phone.** In the phone editor: Export, then "Help tune the auto-edit". You rate the draft from 1 to 5, add a note, and get a `.json.gz` to share or save. It holds:
+  - the transcript
+  - small frames (about 2 a second, 256 px)
+  - the per-frame analysis numbers, so moments can be redone with new settings
+  - the matching model's frame and sentence vectors from the phone
+  - the draft, and the cut as you left it, including whether you changed it
+
+  It doesn't hold the videos or your voice. 45 s of footage came to 0.5 MB, made in about 2 s on desktop Chromium. The format is in `apps/web/src/daily/tuning-format.ts`.
+- **The file goes nowhere by itself.** It goes to the share sheet or downloads; nothing is uploaded.
+- **Real days stay out of git.** This repository is public, and a tuning file shows what you filmed and said. So `fixtures/real-days/` is ignored apart from its README.
+- **The phone's own vectors make replays exact.** With them, the eval's replay of a day matches the phone's draft exactly. Before, vectors remade in Node differed slightly from the browser's and flipped 2 of 12 near-tie shots.
+- **Whole-video eval** (`apps/web/scripts/eval/video-metrics.ts`). It scores a cut by:
+  - quality of the footage on screen
+  - seconds of poor or shaky footage
+  - stutters: replays within 10 s, and jump cuts
+  - scene changes inside shots
+  - shot lengths
+  - brightness change at cuts
+
+  It needs no labels, so `bun run eval -- --planner local --real` works on real days. It also runs on the made-up days, from ffmpeg frames.
+- **Baseline, v1 planner on the made-up days:** footage quality 0.72 and 25 stutters. Day 3 has footage worth 0.3x the voiceover, so its replays can't be avoided. Days 1 and 2 have enough footage and still stutter 4 times each: that's what the v2 planner has to fix.
+- **Fix: the clip hash ignores the file's type now.** Clips read back from the browser's storage come without a MIME type, so after a reload a clip hashed differently. Its cached vectors (and Claude descriptions) were then missed, and rebuilding a draft re-read every clip. Existing caches miss once after this change.
+- **Checked:**
+  - `scripts/check-tuning-export.cjs` on an emulated Pixel 7 (iPhone 15 earlier in the work): 9 clips from the climbing day, the shaky and two-scene test clips, and a photo. It moves one cut, rates 4 with a note, and checks the file. Every clip had frames, previews, moments and vectors. The two-scene clip split at 3.0 s. The moved cut was recorded.
+  - Replaying that file in the eval matched the phone's draft exactly.
+  - 152 unit tests pass.
+
 ## Auto-edit v2, step 1: footage analysis
 
 Asked for after the freeze report: rethink how the draft picks clips and orders them, not just patch the cuts. The plan is in `docs/auto-edit-v2.md`. In short: understand each clip first (what parts are steady, shaky, dark, blurry, where it changes scene), split the voiceover into beats, then plan the whole video at once instead of sentence by sentence. Each step is switched off until it beats the current planner in the eval.
