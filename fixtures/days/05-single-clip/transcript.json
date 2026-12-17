@@ -1,0 +1,178 @@
+{
+ "durationSec": 16.765,
+ "words": [
+  {
+   "text": "Short",
+   "start": 0.3,
+   "end": 0.715
+  },
+  {
+   "text": "one",
+   "start": 0.785,
+   "end": 1.09
+  },
+  {
+   "text": "today",
+   "start": 1.16,
+   "end": 1.575
+  },
+  {
+   "text": "because",
+   "start": 1.645,
+   "end": 2.17
+  },
+  {
+   "text": "it",
+   "start": 2.24,
+   "end": 2.49
+  },
+  {
+   "text": "was",
+   "start": 2.56,
+   "end": 2.865
+  },
+  {
+   "text": "all",
+   "start": 2.935,
+   "end": 3.24
+  },
+  {
+   "text": "desk",
+   "start": 3.31,
+   "end": 3.67
+  },
+  {
+   "text": "work.",
+   "start": 3.74,
+   "end": 4.1
+  },
+  {
+   "text": "I",
+   "start": 4.65,
+   "end": 4.845
+  },
+  {
+   "text": "wrote",
+   "start": 4.915,
+   "end": 5.33
+  },
+  {
+   "text": "documentation",
+   "start": 5.4,
+   "end": 6.255
+  },
+  {
+   "text": "for",
+   "start": 6.325,
+   "end": 6.63
+  },
+  {
+   "text": "most",
+   "start": 6.7,
+   "end": 7.06
+  },
+  {
+   "text": "of",
+   "start": 7.13,
+   "end": 7.38
+  },
+  {
+   "text": "the",
+   "start": 7.45,
+   "end": 7.755
+  },
+  {
+   "text": "morning.",
+   "start": 7.825,
+   "end": 8.35
+  },
+  {
+   "text": "Then",
+   "start": 8.9,
+   "end": 9.26
+  },
+  {
+   "text": "reviewed",
+   "start": 9.33,
+   "end": 9.91
+  },
+  {
+   "text": "pull",
+   "start": 9.98,
+   "end": 10.34
+  },
+  {
+   "text": "requests",
+   "start": 10.41,
+   "end": 10.99
+  },
+  {
+   "text": "until",
+   "start": 11.06,
+   "end": 11.475
+  },
+  {
+   "text": "the",
+   "start": 11.545,
+   "end": 11.85
+  },
+  {
+   "text": "afternoon.",
+   "start": 11.92,
+   "end": 12.555
+  },
+  {
+   "text": "Not",
+   "start": 13.105,
+   "end": 13.41
+  },
+  {
+   "text": "exciting,",
+   "start": 13.48,
+   "end": 14.06
+  },
+  {
+   "text": "but",
+   "start": 14.34,
+   "end": 14.645
+  },
+  {
+   "text": "it",
+   "start": 14.715,
+   "end": 14.965
+  },
+  {
+   "text": "all",
+   "start": 15.035,
+   "end": 15.34
+  },
+  {
+   "text": "needed",
+   "start": 15.41,
+   "end": 15.88
+  },
+  {
+   "text": "doing.",
+   "start": 15.95,
+   "end": 16.365
+  }
+ ],
+ "sentenceSpans": [
+  {
+   "start": 0.3,
+   "end": 4.1
+  },
+  {
+   "start": 4.65,
+   "end": 8.35
+  },
+  {
+   "start": 8.9,
+   "end": 12.555
+  },
+  {
+   "start": 13.105,
+   "end": 16.365
+  }
+ ]
+}

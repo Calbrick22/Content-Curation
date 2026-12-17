@@ -2,7 +2,20 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
 	compiler: {
-		removeConsole: process.env.NODE_ENV === "production",
+		// Keep server logs that matter: AI usage is logged with console.info.
+		removeConsole:
+			process.env.NODE_ENV === "production"
+				? { exclude: ["error", "warn", "info"] }
+				: false,
+	},
+	turbopack: {
+		rules: {
+			// Runtime prompts (src/ai/prompts/*.md) are bundled as strings.
+			"*.md": {
+				loaders: ["./scripts/text-loader.cjs"],
+				as: "*.js",
+			},
+		},
 	},
 	reactStrictMode: true,
 	productionBrowserSourceMaps: true,

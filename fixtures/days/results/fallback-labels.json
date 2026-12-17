@@ -1,0 +1,1226 @@
+{
+ "at": "2026-12-17T15:30:45.055Z",
+ "planner": "fallback",
+ "catalog": "labels",
+ "model": null,
+ "prompts": {
+  "clipAnalyst": "clip-analyst.v1",
+  "editDirector": "edit-director.v1"
+ },
+ "overall": {
+  "valid": 6,
+  "matched": 13,
+  "sentences": 42,
+  "paced": 74,
+  "shots": 74,
+  "premature": 3,
+  "face": 0,
+  "days": 6
+ },
+ "usage": {
+  "calls": 0,
+  "inputTokens": 0,
+  "outputTokens": 0,
+  "cacheReadTokens": 0,
+  "cacheWriteTokens": 0,
+  "costUsd": 0,
+  "ms": 0
+ },
+ "days": [
+  {
+   "day": "01-launch-day",
+   "run": 1,
+   "ms": 1,
+   "scores": {
+    "valid": true,
+    "errors": [],
+    "sentences": [
+     {
+      "text": "Today we finally shipped the release I've been working on for a month.",
+      "shown": "dashboard-chart",
+      "acceptable": [
+       "laptop-terminal"
+      ],
+      "ok": false
+     },
+     {
+      "text": "The deploy went green on the first try.",
+      "shown": "coffee-cup",
+      "acceptable": [
+       "laptop-terminal"
+      ],
+      "ok": false
+     },
+     {
+      "text": "Then I showed the new dashboard to the whole team.",
+      "shown": "climbing-wall",
+      "acceptable": [
+       "dashboard-chart",
+       "team-standup"
+      ],
+      "ok": false
+     },
+     {
+      "text": "Everyone loved the revenue chart.",
+      "shown": "dinner-plate",
+      "acceptable": [
+       "dashboard-chart"
+      ],
+      "ok": false
+     },
+     {
+      "text": "I celebrated with a very large coffee.",
+      "shown": "laptop-terminal",
+      "acceptable": [
+       "coffee-cup"
+      ],
+      "ok": false
+     },
+     {
+      "text": "After work I took the train straight to the climbing gym.",
+      "shown": "climbing-wall",
+      "acceptable": [
+       "commute-train",
+       "climbing-wall"
+      ],
+      "ok": true
+     },
+     {
+      "text": "I finally sent the purple problem I've been stuck on for weeks.",
+      "shown": "team-standup",
+      "acceptable": [
+       "climbing-wall",
+       "chalk-hands"
+      ],
+      "ok": false
+     },
+     {
+      "text": "My hands are completely wrecked.",
+      "shown": "team-standup",
+      "acceptable": [
+       "chalk-hands"
+      ],
+      "ok": false
+     },
+     {
+      "text": "Pasta for dinner and an early night.",
+      "shown": "commute-train",
+      "acceptable": [
+       "dinner-plate"
+      ],
+      "ok": false
+     }
+    ],
+    "matched": 1,
+    "paced": 18,
+    "prematureReuse": 3,
+    "shots": 18,
+    "faceSeconds": 0,
+    "meanShotSec": 2.3633333333333333
+   },
+   "plan": {
+    "title": "",
+    "shots": [
+     {
+      "vStartSec": 0,
+      "vEndSec": 2.37,
+      "clipId": "laptop-terminal",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.37,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 2.37,
+      "vEndSec": 4.905,
+      "clipId": "dashboard-chart",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.535,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 4.905,
+      "vEndSec": 7.615,
+      "clipId": "team-standup",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.71,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 7.615,
+      "vEndSec": 10.005,
+      "clipId": "coffee-cup",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.39,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 10.005,
+      "vEndSec": 12.415,
+      "clipId": "commute-train",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.41,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 12.415,
+      "vEndSec": 14.73,
+      "clipId": "climbing-wall",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.315,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 14.73,
+      "vEndSec": 17.15,
+      "clipId": "chalk-hands",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.42,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 17.15,
+      "vEndSec": 19.835,
+      "clipId": "dinner-plate",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.685,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 19.835,
+      "vEndSec": 22.205,
+      "clipId": "laptop-terminal",
+      "sourceInSec": 2.37,
+      "sourceOutSec": 4.74,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 22.205,
+      "vEndSec": 24.835,
+      "clipId": "commute-train",
+      "sourceInSec": 2.41,
+      "sourceOutSec": 5.04,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 24.835,
+      "vEndSec": 27.04,
+      "clipId": "climbing-wall",
+      "sourceInSec": 3.5,
+      "sourceOutSec": 5.705,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 27.04,
+      "vEndSec": 29.405,
+      "clipId": "dashboard-chart",
+      "sourceInSec": 2.535,
+      "sourceOutSec": 4.9,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 29.405,
+      "vEndSec": 31.72,
+      "clipId": "team-standup",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.315,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 31.72,
+      "vEndSec": 34.055,
+      "clipId": "coffee-cup",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.335,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 34.055,
+      "vEndSec": 36.235,
+      "clipId": "team-standup",
+      "sourceInSec": 2.71,
+      "sourceOutSec": 4.89,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 36.235,
+      "vEndSec": 38.71,
+      "clipId": "coffee-cup",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.475,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 38.71,
+      "vEndSec": 40.34,
+      "clipId": "commute-train",
+      "sourceInSec": 0,
+      "sourceOutSec": 1.63,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 40.34,
+      "vEndSec": 42.54,
+      "clipId": "climbing-wall",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.2,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     }
+    ],
+    "overlays": [],
+    "promptVersion": "none",
+    "origin": "fallback",
+    "attempts": 0,
+    "repairs": [],
+    "rejectedBecause": [
+     "eval: fallback planner"
+    ]
+   }
+  },
+  {
+   "day": "02-climbing-session",
+   "run": 1,
+   "ms": 0,
+   "scores": {
+    "valid": true,
+    "errors": [],
+    "sentences": [
+     {
+      "text": "Climbing session tonight, starting with a slow warm up on the mat.",
+      "shown": "yellow-route",
+      "acceptable": [
+       "gym-warmup"
+      ],
+      "ok": false
+     },
+     {
+      "text": "Then some hangboard work for finger strength.",
+      "shown": "fall-mat",
+      "acceptable": [
+       "gym-warmup"
+      ],
+      "ok": false
+     },
+     {
+      "text": "I flashed the yellow route to get moving.",
+      "shown": "rope-harness",
+      "acceptable": [
+       "yellow-route"
+      ],
+      "ok": false
+     },
+     {
+      "text": "The overhang with the red holds absolutely destroyed me.",
+      "shown": "sunset-car-park",
+      "acceptable": [
+       "overhang"
+      ],
+      "ok": false
+     },
+     {
+      "text": "I fell off the last move five times.",
+      "shown": "yellow-route",
+      "acceptable": [
+       "fall-mat",
+       "overhang"
+      ],
+      "ok": false
+     },
+     {
+      "text": "Did a couple of top rope laps to finish.",
+      "shown": "overhang",
+      "acceptable": [
+       "rope-harness"
+      ],
+      "ok": false
+     },
+     {
+      "text": "Long rest and a lot of water.",
+      "shown": "rope-harness",
+      "acceptable": [
+       "water-bottle"
+      ],
+      "ok": false
+     },
+     {
+      "text": "Walked out to a really nice sunset.",
+      "shown": "sunset-car-park",
+      "acceptable": [
+       "sunset-car-park"
+      ],
+      "ok": true
+     }
+    ],
+    "matched": 1,
+    "paced": 13,
+    "prematureReuse": 0,
+    "shots": 13,
+    "faceSeconds": 0,
+    "meanShotSec": 2.613076923076923
+   },
+   "plan": {
+    "title": "",
+    "shots": [
+     {
+      "vStartSec": 0,
+      "vEndSec": 2.31,
+      "clipId": "gym-warmup",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.31,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 2.31,
+      "vEndSec": 4.94,
+      "clipId": "yellow-route",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.63,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 4.94,
+      "vEndSec": 7.35,
+      "clipId": "overhang",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.41,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 7.35,
+      "vEndSec": 10.29,
+      "clipId": "fall-mat",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.94,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 10.29,
+      "vEndSec": 12.79,
+      "clipId": "rope-harness",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.5,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 12.79,
+      "vEndSec": 15.53,
+      "clipId": "water-bottle",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.74,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 15.53,
+      "vEndSec": 17.955,
+      "clipId": "sunset-car-park",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.425,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 17.955,
+      "vEndSec": 20.53,
+      "clipId": "gym-warmup",
+      "sourceInSec": 3,
+      "sourceOutSec": 5.575,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 20.53,
+      "vEndSec": 22.92,
+      "clipId": "yellow-route",
+      "sourceInSec": 2.61,
+      "sourceOutSec": 5,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 22.92,
+      "vEndSec": 25.465,
+      "clipId": "overhang",
+      "sourceInSec": 2.41,
+      "sourceOutSec": 4.955,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 25.465,
+      "vEndSec": 28.095,
+      "clipId": "fall-mat",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.63,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 28.095,
+      "vEndSec": 30.935,
+      "clipId": "rope-harness",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.84,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 30.935,
+      "vEndSec": 33.97,
+      "clipId": "sunset-car-park",
+      "sourceInSec": 0,
+      "sourceOutSec": 3.035,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     }
+    ],
+    "overlays": [],
+    "promptVersion": "none",
+    "origin": "fallback",
+    "attempts": 0,
+    "repairs": [],
+    "rejectedBecause": [
+     "eval: fallback planner"
+    ]
+   }
+  },
+  {
+   "day": "03-side-project-night",
+   "run": 1,
+   "ms": 0,
+   "scores": {
+    "valid": true,
+    "errors": [],
+    "sentences": [
+     {
+      "text": "Spent the evening on my side project again.",
+      "shown": "code-editor",
+      "acceptable": [
+       "code-editor",
+       "notebook-sketch"
+      ],
+      "ok": true
+     },
+     {
+      "text": "It's a little app that tracks my climbing sessions.",
+      "shown": "night-window",
+      "acceptable": [
+       "code-editor",
+       "notebook-sketch"
+      ],
+      "ok": false
+     },
+     {
+      "text": "I started by sketching the new screen on paper.",
+      "shown": "notebook-sketch",
+      "acceptable": [
+       "notebook-sketch"
+      ],
+      "ok": true
+     },
+     {
+      "text": "Then I wrote the code for it in TypeScript.",
+      "shown": "passing-tests",
+      "acceptable": [
+       "code-editor"
+      ],
+      "ok": false
+     },
+     {
+      "text": "Of course the tests failed straight away.",
+      "shown": "notebook-sketch",
+      "acceptable": [
+       "failing-tests"
+      ],
+      "ok": false
+     },
+     {
+      "text": "Three of them, all for the same silly reason.",
+      "shown": "code-editor",
+      "acceptable": [
+       "failing-tests"
+      ],
+      "ok": false
+     },
+     {
+      "text": "My cat decided to help by sitting on the keyboard.",
+      "shown": "code-editor",
+      "acceptable": [
+       "cat-keyboard"
+      ],
+      "ok": false
+     },
+     {
+      "text": "After an hour of debugging I found the problem.",
+      "shown": "failing-tests",
+      "acceptable": [
+       "code-editor",
+       "failing-tests"
+      ],
+      "ok": true
+     },
+     {
+      "text": "A date was stored in the wrong time zone.",
+      "shown": "notebook-sketch",
+      "acceptable": [
+       "code-editor"
+      ],
+      "ok": false
+     },
+     {
+      "text": "Now everything passes.",
+      "shown": "night-window",
+      "acceptable": [
+       "passing-tests"
+      ],
+      "ok": false
+     },
+     {
+      "text": "It's way too late and I should be asleep.",
+      "shown": "failing-tests",
+      "acceptable": [
+       "night-window"
+      ],
+      "ok": false
+     },
+     {
+      "text": "But it feels really good to make progress.",
+      "shown": "passing-tests",
+      "acceptable": [
+       "passing-tests",
+       "notebook-sketch",
+       "code-editor"
+      ],
+      "ok": true
+     }
+    ],
+    "matched": 4,
+    "paced": 20,
+    "prematureReuse": 0,
+    "shots": 20,
+    "faceSeconds": 0,
+    "meanShotSec": 2.48075
+   },
+   "plan": {
+    "title": "",
+    "shots": [
+     {
+      "vStartSec": 0,
+      "vEndSec": 2.36,
+      "clipId": "code-editor",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.36,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 2.36,
+      "vEndSec": 4.99,
+      "clipId": "notebook-sketch",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.63,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 4.99,
+      "vEndSec": 7.195,
+      "clipId": "night-window",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.205,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 7.195,
+      "vEndSec": 9.835,
+      "clipId": "code-editor",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.64,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 9.835,
+      "vEndSec": 12.47,
+      "clipId": "notebook-sketch",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.635,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 12.47,
+      "vEndSec": 14.99,
+      "clipId": "failing-tests",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.52,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 14.99,
+      "vEndSec": 17.435,
+      "clipId": "passing-tests",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.445,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 17.435,
+      "vEndSec": 19.935,
+      "clipId": "notebook-sketch",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.5,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 19.935,
+      "vEndSec": 22.3,
+      "clipId": "night-window",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.365,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 22.3,
+      "vEndSec": 24.98,
+      "clipId": "code-editor",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.68,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 24.98,
+      "vEndSec": 27.61,
+      "clipId": "notebook-sketch",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.63,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 27.61,
+      "vEndSec": 30.54,
+      "clipId": "code-editor",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.93,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 30.54,
+      "vEndSec": 33.04,
+      "clipId": "failing-tests",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.5,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 33.04,
+      "vEndSec": 35.505,
+      "clipId": "passing-tests",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.465,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 35.505,
+      "vEndSec": 38.03,
+      "clipId": "notebook-sketch",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.525,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 38.03,
+      "vEndSec": 40.505,
+      "clipId": "night-window",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.475,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 40.505,
+      "vEndSec": 43.08,
+      "clipId": "code-editor",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.575,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 43.08,
+      "vEndSec": 45.36,
+      "clipId": "failing-tests",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.28,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 45.36,
+      "vEndSec": 47.75,
+      "clipId": "passing-tests",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.39,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 47.75,
+      "vEndSec": 49.615,
+      "clipId": "cat-keyboard",
+      "sourceInSec": 0,
+      "sourceOutSec": 1.865,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     }
+    ],
+    "overlays": [],
+    "promptVersion": "none",
+    "origin": "fallback",
+    "attempts": 0,
+    "repairs": [],
+    "rejectedBecause": [
+     "eval: fallback planner"
+    ]
+   }
+  },
+  {
+   "day": "04-bad-day",
+   "run": 1,
+   "ms": 0,
+   "scores": {
+    "valid": true,
+    "errors": [],
+    "sentences": [
+     {
+      "text": "Honestly, today was a rough one.",
+      "shown": "rain-window",
+      "acceptable": [
+       "rain-window",
+       "inbox",
+       "broken-build"
+      ],
+      "ok": true
+     },
+     {
+      "text": "I woke up to over two hundred unread emails.",
+      "shown": "broken-build",
+      "acceptable": [
+       "inbox"
+      ],
+      "ok": false
+     },
+     {
+      "text": "Then the build broke right before the demo.",
+      "shown": "traffic-lights",
+      "acceptable": [
+       "broken-build"
+      ],
+      "ok": false
+     },
+     {
+      "text": "My manager asked me for an update three times.",
+      "shown": "tea-mug",
+      "acceptable": [
+       "inbox",
+       "broken-build",
+       "rain-window"
+      ],
+      "ok": false
+     },
+     {
+      "text": "And it rained all afternoon.",
+      "shown": "rain-window",
+      "acceptable": [
+       "rain-window"
+      ],
+      "ok": true
+     },
+     {
+      "text": "I almost skipped my run.",
+      "shown": "inbox",
+      "acceptable": [
+       "running-shoes"
+      ],
+      "ok": false
+     },
+     {
+      "text": "But I went anyway and it helped a lot.",
+      "shown": "running-shoes",
+      "acceptable": [
+       "running-shoes"
+      ],
+      "ok": true
+     },
+     {
+      "text": "Now I'm on the sofa with a tea, feeling much better.",
+      "shown": "inbox",
+      "acceptable": [
+       "tea-mug"
+      ],
+      "ok": false
+     }
+    ],
+    "matched": 3,
+    "paced": 13,
+    "prematureReuse": 0,
+    "shots": 13,
+    "faceSeconds": 0,
+    "meanShotSec": 2.4107692307692306
+   },
+   "plan": {
+    "title": "",
+    "shots": [
+     {
+      "vStartSec": 0,
+      "vEndSec": 2.45,
+      "clipId": "rain-window",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.45,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 2.45,
+      "vEndSec": 4.805,
+      "clipId": "inbox",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.355,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 4.805,
+      "vEndSec": 7.065,
+      "clipId": "broken-build",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.26,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 7.065,
+      "vEndSec": 9.375,
+      "clipId": "pigeon",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.31,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 9.375,
+      "vEndSec": 11.93,
+      "clipId": "traffic-lights",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.555,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 11.93,
+      "vEndSec": 14.585,
+      "clipId": "tea-mug",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.655,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 14.585,
+      "vEndSec": 16.95,
+      "clipId": "running-shoes",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.365,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 16.95,
+      "vEndSec": 19.635,
+      "clipId": "rain-window",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.685,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 19.635,
+      "vEndSec": 22.32,
+      "clipId": "inbox",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.685,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 22.32,
+      "vEndSec": 24.79,
+      "clipId": "running-shoes",
+      "sourceInSec": 2.5,
+      "sourceOutSec": 4.97,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 24.79,
+      "vEndSec": 27.3,
+      "clipId": "rain-window",
+      "sourceInSec": 2.45,
+      "sourceOutSec": 4.96,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 27.3,
+      "vEndSec": 29.605,
+      "clipId": "inbox",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.305,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 29.605,
+      "vEndSec": 31.34,
+      "clipId": "broken-build",
+      "sourceInSec": 2.26,
+      "sourceOutSec": 3.995,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     }
+    ],
+    "overlays": [],
+    "promptVersion": "none",
+    "origin": "fallback",
+    "attempts": 0,
+    "repairs": [],
+    "rejectedBecause": [
+     "eval: fallback planner"
+    ]
+   }
+  },
+  {
+   "day": "05-single-clip",
+   "run": 1,
+   "ms": 0,
+   "scores": {
+    "valid": true,
+    "errors": [],
+    "sentences": [
+     {
+      "text": "Short one today because it was all desk work.",
+      "shown": "desk",
+      "acceptable": [
+       "desk"
+      ],
+      "ok": true
+     },
+     {
+      "text": "I wrote documentation for most of the morning.",
+      "shown": "desk",
+      "acceptable": [
+       "desk"
+      ],
+      "ok": true
+     },
+     {
+      "text": "Then reviewed pull requests until the afternoon.",
+      "shown": "desk",
+      "acceptable": [
+       "desk"
+      ],
+      "ok": true
+     },
+     {
+      "text": "Not exciting, but it all needed doing.",
+      "shown": "desk",
+      "acceptable": [
+       "desk"
+      ],
+      "ok": true
+     }
+    ],
+    "matched": 4,
+    "paced": 7,
+    "prematureReuse": 0,
+    "shots": 7,
+    "faceSeconds": 0,
+    "meanShotSec": 2.395
+   },
+   "plan": {
+    "title": "",
+    "shots": [
+     {
+      "vStartSec": 0,
+      "vEndSec": 2.525,
+      "clipId": "desk",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.525,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 2.525,
+      "vEndSec": 4.88,
+      "clipId": "desk",
+      "sourceInSec": 2.525,
+      "sourceOutSec": 4.88,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 4.88,
+      "vEndSec": 7.415,
+      "clipId": "desk",
+      "sourceInSec": 4.88,
+      "sourceOutSec": 7.415,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 7.415,
+      "vEndSec": 9.945,
+      "clipId": "desk",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.53,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 9.945,
+      "vEndSec": 12.83,
+      "clipId": "desk",
+      "sourceInSec": 2.53,
+      "sourceOutSec": 5.415,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 12.83,
+      "vEndSec": 15.375,
+      "clipId": "desk",
+      "sourceInSec": 5.415,
+      "sourceOutSec": 7.96,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 15.375,
+      "vEndSec": 16.765,
+      "clipId": "desk",
+      "sourceInSec": 0,
+      "sourceOutSec": 1.39,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     }
+    ],
+    "overlays": [],
+    "promptVersion": "none",
+    "origin": "fallback",
+    "attempts": 0,
+    "repairs": [],
+    "rejectedBecause": [
+     "eval: fallback planner"
+    ]
+   }
+  },
+  {
+   "day": "06-one-sentence",
+   "run": 1,
+   "ms": 0,
+   "scores": {
+    "valid": true,
+    "errors": [],
+    "sentences": [
+     {
+      "text": "Quick one today: I passed my driving test!",
+      "shown": "supermarket",
+      "acceptable": [
+       "car-l-plates"
+      ],
+      "ok": false
+     }
+    ],
+    "matched": 0,
+    "paced": 3,
+    "prematureReuse": 0,
+    "shots": 3,
+    "faceSeconds": 0,
+    "meanShotSec": 2.3783333333333334
+   },
+   "plan": {
+    "title": "",
+    "shots": [
+     {
+      "vStartSec": 0,
+      "vEndSec": 2.45,
+      "clipId": "car-l-plates",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.45,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 2.45,
+      "vEndSec": 5.24,
+      "clipId": "supermarket",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.79,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     },
+     {
+      "vStartSec": 5.24,
+      "vEndSec": 7.135,
+      "clipId": "laundry",
+      "sourceInSec": 0,
+      "sourceOutSec": 1.895,
+      "matchType": "filler",
+      "reason": "Automatic fallback: clips in order, not matched to the words."
+     }
+    ],
+    "overlays": [],
+    "promptVersion": "none",
+    "origin": "fallback",
+    "attempts": 0,
+    "repairs": [],
+    "rejectedBecause": [
+     "eval: fallback planner"
+    ]
+   }
+  }
+ ]
+}

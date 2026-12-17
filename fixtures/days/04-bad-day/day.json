@@ -1,0 +1,211 @@
+{
+  "id": "04-bad-day",
+  "topic": "a rough work day that ends better",
+  "edgeCases": [
+    "clips unrelated to anything said",
+    "a sentence about something that wasn't filmed"
+  ],
+  "voiceover": {
+    "leadInSec": 0.5,
+    "tailSec": 0.8,
+    "sentences": [
+      {
+        "text": "Honestly, today was a rough one.",
+        "acceptable": [
+          "rain-window",
+          "inbox",
+          "broken-build"
+        ]
+      },
+      {
+        "text": "I woke up to over two hundred unread emails.",
+        "acceptable": [
+          "inbox"
+        ]
+      },
+      {
+        "text": "Then the build broke right before the demo.",
+        "acceptable": [
+          "broken-build"
+        ]
+      },
+      {
+        "text": "My manager asked me for an update three times.",
+        "acceptable": [
+          "inbox",
+          "broken-build",
+          "rain-window"
+        ]
+      },
+      {
+        "text": "And it rained all afternoon.",
+        "acceptable": [
+          "rain-window"
+        ]
+      },
+      {
+        "text": "I almost skipped my run.",
+        "acceptable": [
+          "running-shoes"
+        ]
+      },
+      {
+        "text": "But I went anyway and it helped a lot.",
+        "acceptable": [
+          "running-shoes"
+        ]
+      },
+      {
+        "text": "Now I'm on the sofa with a tea, feeling much better.",
+        "acceptable": [
+          "tea-mug"
+        ]
+      }
+    ]
+  },
+  "clips": [
+    {
+      "id": "rain-window",
+      "scenes": [
+        {
+          "seconds": 5,
+          "bg": "#3a4a5a",
+          "title": "RAIN ON WINDOW",
+          "lines": [
+            "grey sky",
+            "raindrops"
+          ]
+        }
+      ],
+      "tags": [
+        "rain",
+        "grey",
+        "weather",
+        "gloomy"
+      ]
+    },
+    {
+      "id": "inbox",
+      "scenes": [
+        {
+          "seconds": 4,
+          "bg": "#2a2a3a",
+          "title": "EMAIL INBOX ON LAPTOP",
+          "lines": [
+            "214 unread"
+          ]
+        }
+      ],
+      "tags": [
+        "email",
+        "inbox",
+        "unread",
+        "work"
+      ]
+    },
+    {
+      "id": "broken-build",
+      "scenes": [
+        {
+          "seconds": 4,
+          "bg": "#4a1010",
+          "title": "CI PIPELINE",
+          "lines": [
+            "build failed",
+            "red cross"
+          ]
+        }
+      ],
+      "tags": [
+        "build",
+        "failed",
+        "pipeline",
+        "error"
+      ]
+    },
+    {
+      "id": "pigeon",
+      "scenes": [
+        {
+          "seconds": 4,
+          "bg": "#5a6a4a",
+          "title": "PIGEON ON A BENCH",
+          "lines": [
+            "park bench"
+          ]
+        }
+      ],
+      "tags": [
+        "pigeon",
+        "bird",
+        "park"
+      ]
+    },
+    {
+      "id": "traffic-lights",
+      "scenes": [
+        {
+          "seconds": 4,
+          "bg": "#303030",
+          "title": "TRAFFIC LIGHTS",
+          "lines": [
+            "street corner",
+            "red light"
+          ]
+        }
+      ],
+      "tags": [
+        "traffic",
+        "street",
+        "lights"
+      ]
+    },
+    {
+      "id": "tea-mug",
+      "scenes": [
+        {
+          "seconds": 4,
+          "bg": "#6a5040",
+          "title": "MUG OF TEA",
+          "lines": [
+            "sofa",
+            "blanket"
+          ]
+        }
+      ],
+      "tags": [
+        "tea",
+        "sofa",
+        "relax",
+        "home"
+      ]
+    },
+    {
+      "id": "running-shoes",
+      "scenes": [
+        {
+          "seconds": 2.5,
+          "bg": "#2a4a6a",
+          "title": "RUNNING SHOES BY DOOR",
+          "lines": [
+            "laces"
+          ]
+        },
+        {
+          "seconds": 2.5,
+          "bg": "#2a6a3a",
+          "title": "PARK PATH",
+          "lines": [
+            "evening run"
+          ]
+        }
+      ],
+      "tags": [
+        "run",
+        "running",
+        "shoes",
+        "park"
+      ]
+    }
+  ]
+}

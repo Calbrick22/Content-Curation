@@ -18,6 +18,7 @@ import { DEFAULT_FPS } from "@/fps/defaults";
 import { buildDefaultScene, getProjectDurationFromScenes } from "@/timeline/scenes";
 import { buildScene } from "@/services/renderer/scene-builder";
 import { CanvasRenderer } from "@/services/renderer/canvas-renderer";
+import { initializeGpuRenderer } from "@/services/renderer/gpu-renderer";
 import {
 	CURRENT_PROJECT_VERSION,
 	migrations,
@@ -654,6 +655,11 @@ export class ProjectManager {
 		const mediaAssets = this.editor.media.getAssets();
 		const duration = this.editor.timeline.getTotalDuration();
 		const { canvasSize, background } = this.active.settings;
+		// An empty timeline would only give a blank thumbnail.
+		if (!duration) return false;
+		// Projects also load outside the editor (the Today page), where the
+		// renderer hasn't been set up yet.
+		await initializeGpuRenderer();
 
 		const scene = buildScene({
 			tracks,

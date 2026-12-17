@@ -1,0 +1,433 @@
+{
+ "durationSec": 42.54,
+ "words": [
+  {
+   "text": "Today",
+   "start": 1.6,
+   "end": 2.015
+  },
+  {
+   "text": "we",
+   "start": 2.085,
+   "end": 2.335
+  },
+  {
+   "text": "finally",
+   "start": 2.405,
+   "end": 2.93
+  },
+  {
+   "text": "shipped",
+   "start": 3,
+   "end": 3.525
+  },
+  {
+   "text": "the",
+   "start": 3.595,
+   "end": 3.9
+  },
+  {
+   "text": "release",
+   "start": 3.97,
+   "end": 4.495
+  },
+  {
+   "text": "I've",
+   "start": 4.565,
+   "end": 4.87
+  },
+  {
+   "text": "been",
+   "start": 4.94,
+   "end": 5.3
+  },
+  {
+   "text": "working",
+   "start": 5.37,
+   "end": 5.895
+  },
+  {
+   "text": "on",
+   "start": 5.965,
+   "end": 6.215
+  },
+  {
+   "text": "for",
+   "start": 6.285,
+   "end": 6.59
+  },
+  {
+   "text": "a",
+   "start": 6.66,
+   "end": 6.855
+  },
+  {
+   "text": "month.",
+   "start": 6.925,
+   "end": 7.34
+  },
+  {
+   "text": "The",
+   "start": 7.89,
+   "end": 8.195
+  },
+  {
+   "text": "deploy",
+   "start": 8.265,
+   "end": 8.735
+  },
+  {
+   "text": "went",
+   "start": 8.805,
+   "end": 9.165
+  },
+  {
+   "text": "green",
+   "start": 9.235,
+   "end": 9.65
+  },
+  {
+   "text": "on",
+   "start": 9.72,
+   "end": 9.97
+  },
+  {
+   "text": "the",
+   "start": 10.04,
+   "end": 10.345
+  },
+  {
+   "text": "first",
+   "start": 10.415,
+   "end": 10.83
+  },
+  {
+   "text": "try.",
+   "start": 10.9,
+   "end": 11.205
+  },
+  {
+   "text": "Then",
+   "start": 11.755,
+   "end": 12.115
+  },
+  {
+   "text": "I",
+   "start": 12.185,
+   "end": 12.38
+  },
+  {
+   "text": "showed",
+   "start": 12.45,
+   "end": 12.92
+  },
+  {
+   "text": "the",
+   "start": 12.99,
+   "end": 13.295
+  },
+  {
+   "text": "new",
+   "start": 13.365,
+   "end": 13.67
+  },
+  {
+   "text": "dashboard",
+   "start": 13.74,
+   "end": 14.375
+  },
+  {
+   "text": "to",
+   "start": 14.445,
+   "end": 14.695
+  },
+  {
+   "text": "the",
+   "start": 14.765,
+   "end": 15.07
+  },
+  {
+   "text": "whole",
+   "start": 15.14,
+   "end": 15.555
+  },
+  {
+   "text": "team.",
+   "start": 15.625,
+   "end": 15.985
+  },
+  {
+   "text": "Everyone",
+   "start": 16.535,
+   "end": 17.115
+  },
+  {
+   "text": "loved",
+   "start": 17.185,
+   "end": 17.6
+  },
+  {
+   "text": "the",
+   "start": 17.67,
+   "end": 17.975
+  },
+  {
+   "text": "revenue",
+   "start": 18.045,
+   "end": 18.57
+  },
+  {
+   "text": "chart.",
+   "start": 18.64,
+   "end": 19.055
+  },
+  {
+   "text": "I",
+   "start": 19.605,
+   "end": 19.8
+  },
+  {
+   "text": "celebrated",
+   "start": 19.87,
+   "end": 20.56
+  },
+  {
+   "text": "with",
+   "start": 20.63,
+   "end": 20.99
+  },
+  {
+   "text": "a",
+   "start": 21.06,
+   "end": 21.255
+  },
+  {
+   "text": "very",
+   "start": 21.325,
+   "end": 21.685
+  },
+  {
+   "text": "large",
+   "start": 21.755,
+   "end": 22.17
+  },
+  {
+   "text": "coffee.",
+   "start": 22.24,
+   "end": 22.71
+  },
+  {
+   "text": "After",
+   "start": 23.26,
+   "end": 23.675
+  },
+  {
+   "text": "work",
+   "start": 23.745,
+   "end": 24.105
+  },
+  {
+   "text": "I",
+   "start": 24.175,
+   "end": 24.37
+  },
+  {
+   "text": "took",
+   "start": 24.44,
+   "end": 24.8
+  },
+  {
+   "text": "the",
+   "start": 24.87,
+   "end": 25.175
+  },
+  {
+   "text": "train",
+   "start": 25.245,
+   "end": 25.66
+  },
+  {
+   "text": "straight",
+   "start": 25.73,
+   "end": 26.31
+  },
+  {
+   "text": "to",
+   "start": 26.38,
+   "end": 26.63
+  },
+  {
+   "text": "the",
+   "start": 26.7,
+   "end": 27.005
+  },
+  {
+   "text": "climbing",
+   "start": 27.075,
+   "end": 27.655
+  },
+  {
+   "text": "gym.",
+   "start": 27.725,
+   "end": 28.03
+  },
+  {
+   "text": "I",
+   "start": 28.58,
+   "end": 28.775
+  },
+  {
+   "text": "finally",
+   "start": 28.845,
+   "end": 29.37
+  },
+  {
+   "text": "sent",
+   "start": 29.44,
+   "end": 29.8
+  },
+  {
+   "text": "the",
+   "start": 29.87,
+   "end": 30.175
+  },
+  {
+   "text": "purple",
+   "start": 30.245,
+   "end": 30.715
+  },
+  {
+   "text": "problem",
+   "start": 30.785,
+   "end": 31.31
+  },
+  {
+   "text": "I've",
+   "start": 31.38,
+   "end": 31.685
+  },
+  {
+   "text": "been",
+   "start": 31.755,
+   "end": 32.115
+  },
+  {
+   "text": "stuck",
+   "start": 32.185,
+   "end": 32.6
+  },
+  {
+   "text": "on",
+   "start": 32.67,
+   "end": 32.92
+  },
+  {
+   "text": "for",
+   "start": 32.99,
+   "end": 33.295
+  },
+  {
+   "text": "weeks.",
+   "start": 33.365,
+   "end": 33.78
+  },
+  {
+   "text": "My",
+   "start": 34.33,
+   "end": 34.58
+  },
+  {
+   "text": "hands",
+   "start": 34.65,
+   "end": 35.065
+  },
+  {
+   "text": "are",
+   "start": 35.135,
+   "end": 35.44
+  },
+  {
+   "text": "completely",
+   "start": 35.51,
+   "end": 36.2
+  },
+  {
+   "text": "wrecked.",
+   "start": 36.27,
+   "end": 36.795
+  },
+  {
+   "text": "Pasta",
+   "start": 37.345,
+   "end": 37.76
+  },
+  {
+   "text": "for",
+   "start": 37.83,
+   "end": 38.135
+  },
+  {
+   "text": "dinner",
+   "start": 38.205,
+   "end": 38.675
+  },
+  {
+   "text": "and",
+   "start": 38.745,
+   "end": 39.05
+  },
+  {
+   "text": "an",
+   "start": 39.12,
+   "end": 39.37
+  },
+  {
+   "text": "early",
+   "start": 39.44,
+   "end": 39.855
+  },
+  {
+   "text": "night.",
+   "start": 39.925,
+   "end": 40.34
+  }
+ ],
+ "sentenceSpans": [
+  {
+   "start": 1.6,
+   "end": 7.34
+  },
+  {
+   "start": 7.89,
+   "end": 11.205
+  },
+  {
+   "start": 11.755,
+   "end": 15.985
+  },
+  {
+   "start": 16.535,
+   "end": 19.055
+  },
+  {
+   "start": 19.605,
+   "end": 22.71
+  },
+  {
+   "start": 23.26,
+   "end": 28.03
+  },
+  {
+   "start": 28.58,
+   "end": 33.78
+  },
+  {
+   "start": 34.33,
+   "end": 36.795
+  },
+  {
+   "start": 37.345,
+   "end": 40.34
+  }
+ ]
+}

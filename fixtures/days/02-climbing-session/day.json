@@ -1,0 +1,208 @@
+{
+  "id": "02-climbing-session",
+  "topic": "hobby: an evening at the climbing gym",
+  "edgeCases": [
+    "clips with two different scenes (segment-level matching)"
+  ],
+  "voiceover": {
+    "leadInSec": 0.4,
+    "tailSec": 0.6,
+    "sentences": [
+      {
+        "text": "Climbing session tonight, starting with a slow warm up on the mat.",
+        "acceptable": [
+          "gym-warmup"
+        ]
+      },
+      {
+        "text": "Then some hangboard work for finger strength.",
+        "acceptable": [
+          "gym-warmup"
+        ]
+      },
+      {
+        "text": "I flashed the yellow route to get moving.",
+        "acceptable": [
+          "yellow-route"
+        ]
+      },
+      {
+        "text": "The overhang with the red holds absolutely destroyed me.",
+        "acceptable": [
+          "overhang"
+        ]
+      },
+      {
+        "text": "I fell off the last move five times.",
+        "acceptable": [
+          "fall-mat",
+          "overhang"
+        ]
+      },
+      {
+        "text": "Did a couple of top rope laps to finish.",
+        "acceptable": [
+          "rope-harness"
+        ]
+      },
+      {
+        "text": "Long rest and a lot of water.",
+        "acceptable": [
+          "water-bottle"
+        ]
+      },
+      {
+        "text": "Walked out to a really nice sunset.",
+        "acceptable": [
+          "sunset-car-park"
+        ]
+      }
+    ]
+  },
+  "clips": [
+    {
+      "id": "gym-warmup",
+      "scenes": [
+        {
+          "seconds": 3,
+          "bg": "#2f4f4f",
+          "title": "STRETCHING MAT",
+          "lines": [
+            "warm up",
+            "stretching"
+          ]
+        },
+        {
+          "seconds": 3,
+          "bg": "#4f2f2f",
+          "title": "HANGBOARD",
+          "lines": [
+            "finger strength",
+            "dead hang"
+          ]
+        }
+      ],
+      "tags": [
+        "warm up",
+        "stretching",
+        "hangboard",
+        "fingers"
+      ]
+    },
+    {
+      "id": "yellow-route",
+      "scenes": [
+        {
+          "seconds": 5,
+          "bg": "#6e6a1e",
+          "title": "YELLOW ROUTE ON WALL",
+          "lines": [
+            "easy warm-up climb"
+          ]
+        }
+      ],
+      "tags": [
+        "yellow",
+        "route",
+        "climbing",
+        "easy"
+      ]
+    },
+    {
+      "id": "overhang",
+      "scenes": [
+        {
+          "seconds": 6,
+          "bg": "#6e1e1e",
+          "title": "STEEP OVERHANG",
+          "lines": [
+            "roof section",
+            "red holds"
+          ]
+        }
+      ],
+      "tags": [
+        "overhang",
+        "red",
+        "steep",
+        "hard"
+      ]
+    },
+    {
+      "id": "fall-mat",
+      "scenes": [
+        {
+          "seconds": 4,
+          "bg": "#1e3f6e",
+          "title": "CRASH MAT",
+          "lines": [
+            "falling off",
+            "padded floor"
+          ]
+        }
+      ],
+      "tags": [
+        "fall",
+        "mat",
+        "fail"
+      ]
+    },
+    {
+      "id": "rope-harness",
+      "scenes": [
+        {
+          "seconds": 5,
+          "bg": "#3f6e1e",
+          "title": "ROPE AND HARNESS",
+          "lines": [
+            "top rope",
+            "belay device"
+          ]
+        }
+      ],
+      "tags": [
+        "rope",
+        "harness",
+        "top rope",
+        "belay"
+      ]
+    },
+    {
+      "id": "water-bottle",
+      "scenes": [
+        {
+          "seconds": 3,
+          "bg": "#1e6e6a",
+          "title": "WATER BOTTLE ON BENCH",
+          "lines": [
+            "rest break"
+          ]
+        }
+      ],
+      "tags": [
+        "water",
+        "rest",
+        "break"
+      ]
+    },
+    {
+      "id": "sunset-car-park",
+      "scenes": [
+        {
+          "seconds": 5,
+          "bg": "#c0602a",
+          "title": "SUNSET OVER CAR PARK",
+          "lines": [
+            "leaving the gym",
+            "orange sky"
+          ]
+        }
+      ],
+      "tags": [
+        "sunset",
+        "evening",
+        "outside"
+      ]
+    }
+  ]
+}

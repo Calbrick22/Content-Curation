@@ -15,6 +15,17 @@ const webEnvSchema = z.object({
 	// Server (optional)
 	// Freesound sound-effect search in the editor's Sounds panel.
 	FREESOUND_API_KEY: z.string().min(1).optional(),
+
+	// AI draft (server only). The Anthropic SDK reads ANTHROPIC_API_KEY itself;
+	// without it, and without the passcode, the AI routes answer 503 and the
+	// app builds a simple draft in code instead.
+	ANTHROPIC_API_KEY: z.string().min(1).optional(),
+	// Shared secret in front of the AI routes: this is a public URL holding
+	// the API key. Entered once per device, then kept in an httpOnly cookie.
+	DAILY_CUT_PASSCODE: z.string().min(8).optional(),
+	// Model calls allowed per UTC day across all devices (counted per server
+	// instance; see DECISIONS.md).
+	DAILY_CUT_AI_DAILY_CAP: z.coerce.number().int().positive().default(150),
 });
 
 export type WebEnv = z.infer<typeof webEnvSchema>;

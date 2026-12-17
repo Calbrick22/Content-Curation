@@ -1,0 +1,127 @@
+{
+  "id": "06-one-sentence",
+  "topic": "one big piece of news",
+  "edgeCases": [
+    "a one-sentence voiceover",
+    "silence at the start and end",
+    "clips unrelated to anything said"
+  ],
+  "voiceover": {
+    "leadInSec": 2.0,
+    "tailSec": 1.5,
+    "sentences": [
+      {
+        "text": "Quick one today: I passed my driving test!",
+        "acceptable": [
+          "car-l-plates"
+        ]
+      }
+    ]
+  },
+  "clips": [
+    {
+      "id": "car-l-plates",
+      "scenes": [
+        {
+          "seconds": 5,
+          "bg": "#c8c8c8",
+          "title": "CAR WITH L PLATES",
+          "lines": [
+            "driving test centre"
+          ]
+        }
+      ],
+      "tags": [
+        "car",
+        "driving",
+        "test",
+        "learner"
+      ]
+    },
+    {
+      "id": "supermarket",
+      "scenes": [
+        {
+          "seconds": 4,
+          "bg": "#3a6a3a",
+          "title": "SUPERMARKET AISLE",
+          "lines": [
+            "shopping trolley"
+          ]
+        }
+      ],
+      "tags": [
+        "shopping",
+        "supermarket"
+      ]
+    },
+    {
+      "id": "laundry",
+      "scenes": [
+        {
+          "seconds": 4,
+          "bg": "#6a6a8a",
+          "title": "WASHING MACHINE",
+          "lines": [
+            "laundry"
+          ]
+        }
+      ],
+      "tags": [
+        "laundry",
+        "chores"
+      ]
+    },
+    {
+      "id": "bus-stop",
+      "scenes": [
+        {
+          "seconds": 4,
+          "bg": "#4a4a2a",
+          "title": "BUS STOP",
+          "lines": [
+            "timetable"
+          ]
+        }
+      ],
+      "tags": [
+        "bus",
+        "waiting"
+      ]
+    },
+    {
+      "id": "plant",
+      "scenes": [
+        {
+          "seconds": 4,
+          "bg": "#2a5a2a",
+          "title": "HOUSE PLANT",
+          "lines": [
+            "windowsill"
+          ]
+        }
+      ],
+      "tags": [
+        "plant",
+        "home"
+      ]
+    },
+    {
+      "id": "keys-bowl",
+      "scenes": [
+        {
+          "seconds": 3,
+          "bg": "#5a3a2a",
+          "title": "KEYS IN A BOWL",
+          "lines": [
+            "hallway"
+          ]
+        }
+      ],
+      "tags": [
+        "keys",
+        "home"
+      ]
+    }
+  ]
+}

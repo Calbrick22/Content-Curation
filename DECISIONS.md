@@ -2,6 +2,64 @@
 
 Choices made while building Daily Cut, with the reason for each. Newest phase at the top.
 
+## Phase 2: AI modules
+
+### Shape
+- **Two server routes do the AI work**: `POST /api/ai/analyze-clip` (one clip's frames in, a ClipDescription out) and `POST /api/ai/plan-edit` (the transcript and catalog in, an EditPlan out). `/api/ai/session` handles the passcode. The browser never talks to Anthropic and never sees the key.
+- **The phone does the heavy lifting it can**: frames are sampled in the browser (`src/ai/frames.ts`, mediabunny with a `<video>` seek fallback), one every 1.75 s up to 12 per clip, scaled to 768 px on the long side, JPEG 0.75. A 3 s clip sends about 20 KB. Photos count as a 30 s still with one frame.
+- **Clip descriptions are cached on the phone** (IndexedDB `daily-cut-ai`), keyed by a hash of the file (size, type, first/middle/last MB) plus the prompt version and model. Rebuilding a draft re-runs only the planning call.
+- **Up to 3 clip analyses run at once**, then one planning call.
+- Everything is in one place for each concern: model and limits in `src/ai/config.ts`, schemas in `src/ai/schemas.ts` (shared by the routes, the client, the validator and the eval), prompts in `src/ai/prompts/`.
+
+### Claude API choices
+- **Model `claude-opus-5-5`**, set once in `src/ai/config.ts`. Effort is explicit: `low` for clip analysis, `high` for edit planning (Opus 5.5 defaults to `medium`, so leaving it out would change behaviour).
+- **Structured output** with `messages.parse` and the Zod schemas. The SDK's Zod helper throws when the output doesn't match, which would lose the draft, so the routes wrap it in a lenient parser that returns the raw JSON plus the schema errors. Our own validator and repair step then decide what to do.
+- **The beta namespace** (`client.beta.messages.parse`) is used because server-side refusal fallback (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`) only exists there. `stop_reason` is still checked: a refusal or `max_tokens` is treated as a failed attempt.
+- **`max_tokens`**: 8,000 for analysis, 16,000 for planning. The SDK refuses non-streaming requests that could run past about 21,000, and a plan for a 90 s voiceover is far smaller than that.
+- **System prompts are marked for caching** (`cache_control: ephemeral`). Opus 5.5 caches nothing under 512 tokens. The edit-director prompt is about 550 tokens; the clip-analyst prompt is about 450, so it may not cache at all. Not checked yet: the first real run's `cache_read_input_tokens` in the `[ai-usage]` log will show it. The saving is small either way (about $0.002 per clip).
+- **No prefill and no temperature** (Opus 5.5 rejects both).
+- **Clip IDs are shortened to `c1`, `c2`…** in the planning message and mapped back in code. Asset IDs are long UUIDs; short aliases are cheaper and harder to mistype.
+- **Usage is logged** on the server as `[ai-usage]` JSON lines (kept in production builds) and returned to the phone, where the draft card has a "cost" panel with the estimated spend for that video.
+
+### Passcode and daily cap
+- The routes only work after the passcode (`DAILY_CUT_PASSCODE`) has been entered once. The server sets an httpOnly, SameSite=Strict cookie scoped to `/api/ai`; its value is an HMAC of a fixed label keyed by the passcode, so it isn't the passcode and changing the passcode logs every phone out.
+- 10 wrong passcodes per hour per server, then it locks for the rest of the hour.
+- **Daily cap** (`DAILY_CUT_AI_DAILY_CAP`, default 150 calls). It is counted in memory, per server instance, and resets at midnight UTC or on restart. That's enough to stop a runaway loop on a single-user app; a shared counter (e.g. a KV store) is needed if this is ever hosted on several instances.
+- Without a key the routes answer 503 "No Claude API key is set on the server". The phone then offers "Build a simple draft instead".
+
+### Validation, repair, retry, fallback
+- **Hard errors** (the plan can't be used as is): no shots, unknown clip, a gap or overlap between shots, a start or end gap, a shot running past the voiceover, a source window outside the clip, a source length that doesn't match the shot length, a shot shorter than 0.8 s.
+- **Warnings** (shown but not fatal): shots over 6 s, cuts in the middle of a word, footage flagged as showing a face, poor footage, overlay and title rules.
+- **Repair before retry.** Small problems are fixed in code (`src/ai/repair.ts`): gaps and overlaps up to 1 s, mid-word cuts snapped to the nearest pause that keeps both shots inside their clips, short shots merged into a neighbour that has room, source windows fitted to the clip, overlays trimmed. Anything bigger (an unknown clip, a gap over 1 s, an edge gap over 3 s, more than a third of shots merged, a shot longer than its clip) counts as a major problem.
+- **One retry.** A plan with a major problem goes back to Claude once, with its own previous answer and the list of problems. If the second plan also fails, the deterministic fallback is used, and the draft says so.
+- **The fallback planner** (`src/ai/fallback.ts`) cuts on pauses every 1.5–3.5 s, never leaving a shot under 0.8 s, and walks the clips in order, preferring footage that hasn't been shown yet. It ignores meaning, so its match score is low, but it is always valid. It is also what "Build a simple draft instead" uses.
+
+### Eval
+- `bun run eval` scores plans for 6 fixture days in `fixtures/days/` (6–8 clips each, plus a single-clip day). The edge cases: silence at the start and end, a topic change mid-voiceover, clips with two scenes, far less footage than voiceover (15 s of clips for 50 s of talk), clips unrelated to what's said, one clip only, and a one-sentence voiceover.
+- Clips are generated with ffmpeg as title cards (`bun run fixtures`), so they are small and not committed. Each day has a scripted transcript and hand-written labels saying which clip fits which sentence.
+- Metrics:
+  - **Coverage validity**: no hard errors after repair. Target 100%.
+  - **Match accuracy**: for each sentence, does the shot on screen at its middle use a clip labelled as fitting it. Target ≥80%.
+  - **Pacing**: shots between 1.2 and 4 s.
+  - **Variety**: shots that don't reuse footage while unseen footage of that length is still available.
+  - **Face seconds**: time on screen of footage flagged as showing a face. Target 0.
+- Planners: `fallback`, `oracle` (a naive plan that always picks a correct clip, pushed through the same repair step, to check the metrics and repair), and `claude` (the real routes).
+
+  | Planner | Validity | Match | Pacing | Variety | Face |
+  |---|---|---|---|---|---|
+  | fallback | 100% (6/6) | 31% (13/42) | 100% | 96% | 0 s |
+  | oracle (sanity check) | 100% (6/6) | 100% (42/42) | 75% | 61% | 0 s |
+  | claude | not run yet | | | | |
+
+  The fallback's 31% is the floor a real plan should beat; the oracle shows that repair keeps even a careless plan valid and that the metrics can tell a good match from a bad one.
+- **The Claude eval has not been run** because this environment has no API credentials. `bun run eval --planner claude --catalog claude --confirm` does it; it prints an estimate first ($2.85–$4.65 for all 6 days: 35 clip analyses at low effort and 6–12 planning calls at high effort) and refuses to call the API without `--confirm`. Real cost and time per video are not measured yet.
+- Unit tests: `bun run test` (validator, repair, fallback, frame timing, the Claude call wrapper with a fake client, and the eval metrics).
+
+### Other changes
+- The editor's thumbnail update now waits for the GPU renderer and skips empty timelines. Reloading Today logged "GPU context not initialized" without it.
+- Prompts are plain `.md` files imported as strings: a tiny Turbopack loader for the app and a Bun preload for tests and the eval. The version constants live apart from the prompt text, so the client bundle (which needs the version for its cache key) doesn't pull in the prompts.
+- If your shell sets `ANTHROPIC_BASE_URL` (Claude Code sessions do), the SDK will send requests there. Start the server and the eval with it unset.
+
 ## Phase 1: Today flow, recorder, transcription
 
 ### How a day is stored
@@ -12,7 +70,7 @@ Choices made while building Daily Cut, with the reason for each. Newest phase at
 
 ### Screens
 - `/` now opens `/today` (and the installed app starts there). The projects list is linked from the top of the page.
-- The Today screen has three steps (clips, voiceover, transcript) and one action pinned to the bottom, "Open in editor". The automatic "Build my draft" action arrives in Phase 3.
+- The Today screen has three steps (clips, voiceover, transcript) and one action pinned to the bottom, "Open in editor". The automatic "Build my draft" action arrived in Phase 2 (see above); putting the draft on the timeline is Phase 3.
 - On a phone, the editor still shows the "Desktop only" screen until Phase 4. Its link now goes back to Today instead of OpenCut's deleted roadmap page.
 
 ### Recording

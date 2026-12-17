@@ -1,0 +1,349 @@
+{
+ "durationSec": 31.34,
+ "words": [
+  {
+   "text": "Honestly,",
+   "start": 0.5,
+   "end": 1.08
+  },
+  {
+   "text": "today",
+   "start": 1.36,
+   "end": 1.775
+  },
+  {
+   "text": "was",
+   "start": 1.845,
+   "end": 2.15
+  },
+  {
+   "text": "a",
+   "start": 2.22,
+   "end": 2.415
+  },
+  {
+   "text": "rough",
+   "start": 2.485,
+   "end": 2.9
+  },
+  {
+   "text": "one.",
+   "start": 2.97,
+   "end": 3.275
+  },
+  {
+   "text": "I",
+   "start": 3.825,
+   "end": 4.02
+  },
+  {
+   "text": "woke",
+   "start": 4.09,
+   "end": 4.45
+  },
+  {
+   "text": "up",
+   "start": 4.52,
+   "end": 4.77
+  },
+  {
+   "text": "to",
+   "start": 4.84,
+   "end": 5.09
+  },
+  {
+   "text": "over",
+   "start": 5.16,
+   "end": 5.52
+  },
+  {
+   "text": "two",
+   "start": 5.59,
+   "end": 5.895
+  },
+  {
+   "text": "hundred",
+   "start": 5.965,
+   "end": 6.49
+  },
+  {
+   "text": "unread",
+   "start": 6.56,
+   "end": 7.03
+  },
+  {
+   "text": "emails.",
+   "start": 7.1,
+   "end": 7.57
+  },
+  {
+   "text": "Then",
+   "start": 8.12,
+   "end": 8.48
+  },
+  {
+   "text": "the",
+   "start": 8.55,
+   "end": 8.855
+  },
+  {
+   "text": "build",
+   "start": 8.925,
+   "end": 9.34
+  },
+  {
+   "text": "broke",
+   "start": 9.41,
+   "end": 9.825
+  },
+  {
+   "text": "right",
+   "start": 9.895,
+   "end": 10.31
+  },
+  {
+   "text": "before",
+   "start": 10.38,
+   "end": 10.85
+  },
+  {
+   "text": "the",
+   "start": 10.92,
+   "end": 11.225
+  },
+  {
+   "text": "demo.",
+   "start": 11.295,
+   "end": 11.655
+  },
+  {
+   "text": "My",
+   "start": 12.205,
+   "end": 12.455
+  },
+  {
+   "text": "manager",
+   "start": 12.525,
+   "end": 13.05
+  },
+  {
+   "text": "asked",
+   "start": 13.12,
+   "end": 13.535
+  },
+  {
+   "text": "me",
+   "start": 13.605,
+   "end": 13.855
+  },
+  {
+   "text": "for",
+   "start": 13.925,
+   "end": 14.23
+  },
+  {
+   "text": "an",
+   "start": 14.3,
+   "end": 14.55
+  },
+  {
+   "text": "update",
+   "start": 14.62,
+   "end": 15.09
+  },
+  {
+   "text": "three",
+   "start": 15.16,
+   "end": 15.575
+  },
+  {
+   "text": "times.",
+   "start": 15.645,
+   "end": 16.06
+  },
+  {
+   "text": "And",
+   "start": 16.61,
+   "end": 16.915
+  },
+  {
+   "text": "it",
+   "start": 16.985,
+   "end": 17.235
+  },
+  {
+   "text": "rained",
+   "start": 17.305,
+   "end": 17.775
+  },
+  {
+   "text": "all",
+   "start": 17.845,
+   "end": 18.15
+  },
+  {
+   "text": "afternoon.",
+   "start": 18.22,
+   "end": 18.855
+  },
+  {
+   "text": "I",
+   "start": 19.405,
+   "end": 19.6
+  },
+  {
+   "text": "almost",
+   "start": 19.67,
+   "end": 20.14
+  },
+  {
+   "text": "skipped",
+   "start": 20.21,
+   "end": 20.735
+  },
+  {
+   "text": "my",
+   "start": 20.805,
+   "end": 21.055
+  },
+  {
+   "text": "run.",
+   "start": 21.125,
+   "end": 21.43
+  },
+  {
+   "text": "But",
+   "start": 21.98,
+   "end": 22.285
+  },
+  {
+   "text": "I",
+   "start": 22.355,
+   "end": 22.55
+  },
+  {
+   "text": "went",
+   "start": 22.62,
+   "end": 22.98
+  },
+  {
+   "text": "anyway",
+   "start": 23.05,
+   "end": 23.52
+  },
+  {
+   "text": "and",
+   "start": 23.59,
+   "end": 23.895
+  },
+  {
+   "text": "it",
+   "start": 23.965,
+   "end": 24.215
+  },
+  {
+   "text": "helped",
+   "start": 24.285,
+   "end": 24.755
+  },
+  {
+   "text": "a",
+   "start": 24.825,
+   "end": 25.02
+  },
+  {
+   "text": "lot.",
+   "start": 25.09,
+   "end": 25.395
+  },
+  {
+   "text": "Now",
+   "start": 25.945,
+   "end": 26.25
+  },
+  {
+   "text": "I'm",
+   "start": 26.32,
+   "end": 26.57
+  },
+  {
+   "text": "on",
+   "start": 26.64,
+   "end": 26.89
+  },
+  {
+   "text": "the",
+   "start": 26.96,
+   "end": 27.265
+  },
+  {
+   "text": "sofa",
+   "start": 27.335,
+   "end": 27.695
+  },
+  {
+   "text": "with",
+   "start": 27.765,
+   "end": 28.125
+  },
+  {
+   "text": "a",
+   "start": 28.195,
+   "end": 28.39
+  },
+  {
+   "text": "tea,",
+   "start": 28.46,
+   "end": 28.765
+  },
+  {
+   "text": "feeling",
+   "start": 29.045,
+   "end": 29.57
+  },
+  {
+   "text": "much",
+   "start": 29.64,
+   "end": 30
+  },
+  {
+   "text": "better.",
+   "start": 30.07,
+   "end": 30.54
+  }
+ ],
+ "sentenceSpans": [
+  {
+   "start": 0.5,
+   "end": 3.275
+  },
+  {
+   "start": 3.825,
+   "end": 7.57
+  },
+  {
+   "start": 8.12,
+   "end": 11.655
+  },
+  {
+   "start": 12.205,
+   "end": 16.06
+  },
+  {
+   "start": 16.61,
+   "end": 18.855
+  },
+  {
+   "start": 19.405,
+   "end": 21.43
+  },
+  {
+   "start": 21.98,
+   "end": 25.395
+  },
+  {
+   "start": 25.945,
+   "end": 30.54
+  }
+ ]
+}

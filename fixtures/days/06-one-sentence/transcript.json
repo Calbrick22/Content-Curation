@@ -1,0 +1,51 @@
+{
+ "durationSec": 7.135,
+ "words": [
+  {
+   "text": "Quick",
+   "start": 2,
+   "end": 2.415
+  },
+  {
+   "text": "one",
+   "start": 2.485,
+   "end": 2.79
+  },
+  {
+   "text": "today:",
+   "start": 2.86,
+   "end": 3.275
+  },
+  {
+   "text": "I",
+   "start": 3.555,
+   "end": 3.75
+  },
+  {
+   "text": "passed",
+   "start": 3.82,
+   "end": 4.29
+  },
+  {
+   "text": "my",
+   "start": 4.36,
+   "end": 4.61
+  },
+  {
+   "text": "driving",
+   "start": 4.68,
+   "end": 5.205
+  },
+  {
+   "text": "test!",
+   "start": 5.275,
+   "end": 5.635
+  }
+ ],
+ "sentenceSpans": [
+  {
+   "start": 2,
+   "end": 5.635
+  }
+ ]
+}

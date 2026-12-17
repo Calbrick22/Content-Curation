@@ -1,0 +1,1090 @@
+{
+ "at": "2026-12-17T15:30:16.060Z",
+ "planner": "oracle",
+ "catalog": "labels",
+ "model": null,
+ "prompts": {
+  "clipAnalyst": "clip-analyst.v1",
+  "editDirector": "edit-director.v1"
+ },
+ "overall": {
+  "valid": 6,
+  "matched": 42,
+  "sentences": 42,
+  "paced": 44,
+  "shots": 59,
+  "premature": 23,
+  "face": 0,
+  "days": 6
+ },
+ "usage": {
+  "calls": 0,
+  "inputTokens": 0,
+  "outputTokens": 0,
+  "cacheReadTokens": 0,
+  "cacheWriteTokens": 0,
+  "costUsd": 0,
+  "ms": 0
+ },
+ "days": [
+  {
+   "day": "01-launch-day",
+   "run": 1,
+   "ms": 1,
+   "scores": {
+    "valid": true,
+    "errors": [],
+    "sentences": [
+     {
+      "text": "Today we finally shipped the release I've been working on for a month.",
+      "shown": "laptop-terminal",
+      "acceptable": [
+       "laptop-terminal"
+      ],
+      "ok": true
+     },
+     {
+      "text": "The deploy went green on the first try.",
+      "shown": "laptop-terminal",
+      "acceptable": [
+       "laptop-terminal"
+      ],
+      "ok": true
+     },
+     {
+      "text": "Then I showed the new dashboard to the whole team.",
+      "shown": "dashboard-chart",
+      "acceptable": [
+       "dashboard-chart",
+       "team-standup"
+      ],
+      "ok": true
+     },
+     {
+      "text": "Everyone loved the revenue chart.",
+      "shown": "dashboard-chart",
+      "acceptable": [
+       "dashboard-chart"
+      ],
+      "ok": true
+     },
+     {
+      "text": "I celebrated with a very large coffee.",
+      "shown": "coffee-cup",
+      "acceptable": [
+       "coffee-cup"
+      ],
+      "ok": true
+     },
+     {
+      "text": "After work I took the train straight to the climbing gym.",
+      "shown": "commute-train",
+      "acceptable": [
+       "commute-train",
+       "climbing-wall"
+      ],
+      "ok": true
+     },
+     {
+      "text": "I finally sent the purple problem I've been stuck on for weeks.",
+      "shown": "climbing-wall",
+      "acceptable": [
+       "climbing-wall",
+       "chalk-hands"
+      ],
+      "ok": true
+     },
+     {
+      "text": "My hands are completely wrecked.",
+      "shown": "chalk-hands",
+      "acceptable": [
+       "chalk-hands"
+      ],
+      "ok": true
+     },
+     {
+      "text": "Pasta for dinner and an early night.",
+      "shown": "dinner-plate",
+      "acceptable": [
+       "dinner-plate"
+      ],
+      "ok": true
+     }
+    ],
+    "matched": 9,
+    "paced": 7,
+    "prematureReuse": 4,
+    "shots": 11,
+    "faceSeconds": 0,
+    "meanShotSec": 3.867272727272727
+   },
+   "plan": {
+    "title": "Oracle",
+    "shots": [
+     {
+      "vStartSec": 0,
+      "vEndSec": 6,
+      "clipId": "laptop-terminal",
+      "sourceInSec": 0,
+      "sourceOutSec": 6,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 6,
+      "vEndSec": 7.615,
+      "clipId": "laptop-terminal",
+      "sourceInSec": 0,
+      "sourceOutSec": 1.615,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 7.615,
+      "vEndSec": 11.48,
+      "clipId": "laptop-terminal",
+      "sourceInSec": 1.615,
+      "sourceOutSec": 5.48,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 11.48,
+      "vEndSec": 16.26,
+      "clipId": "dashboard-chart",
+      "sourceInSec": 0,
+      "sourceOutSec": 4.78,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 16.26,
+      "vEndSec": 19.33,
+      "clipId": "dashboard-chart",
+      "sourceInSec": 0,
+      "sourceOutSec": 3.07,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 19.33,
+      "vEndSec": 22.985,
+      "clipId": "coffee-cup",
+      "sourceInSec": 0,
+      "sourceOutSec": 3.655,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 22.985,
+      "vEndSec": 28.305,
+      "clipId": "commute-train",
+      "sourceInSec": 0,
+      "sourceOutSec": 5.32,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 28.305,
+      "vEndSec": 34.055,
+      "clipId": "climbing-wall",
+      "sourceInSec": 0,
+      "sourceOutSec": 5.75,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 34.055,
+      "vEndSec": 37.07,
+      "clipId": "chalk-hands",
+      "sourceInSec": 0,
+      "sourceOutSec": 3.015,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 37.07,
+      "vEndSec": 41.07,
+      "clipId": "dinner-plate",
+      "sourceInSec": 0,
+      "sourceOutSec": 4,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 41.07,
+      "vEndSec": 42.54,
+      "clipId": "dinner-plate",
+      "sourceInSec": 0,
+      "sourceOutSec": 1.47,
+      "matchType": "literal",
+      "reason": "oracle"
+     }
+    ],
+    "overlays": [],
+    "promptVersion": "oracle",
+    "origin": "model",
+    "attempts": 0,
+    "repairs": [],
+    "rejectedBecause": []
+   }
+  },
+  {
+   "day": "02-climbing-session",
+   "run": 1,
+   "ms": 0,
+   "scores": {
+    "valid": true,
+    "errors": [],
+    "sentences": [
+     {
+      "text": "Climbing session tonight, starting with a slow warm up on the mat.",
+      "shown": "gym-warmup",
+      "acceptable": [
+       "gym-warmup"
+      ],
+      "ok": true
+     },
+     {
+      "text": "Then some hangboard work for finger strength.",
+      "shown": "gym-warmup",
+      "acceptable": [
+       "gym-warmup"
+      ],
+      "ok": true
+     },
+     {
+      "text": "I flashed the yellow route to get moving.",
+      "shown": "yellow-route",
+      "acceptable": [
+       "yellow-route"
+      ],
+      "ok": true
+     },
+     {
+      "text": "The overhang with the red holds absolutely destroyed me.",
+      "shown": "overhang",
+      "acceptable": [
+       "overhang"
+      ],
+      "ok": true
+     },
+     {
+      "text": "I fell off the last move five times.",
+      "shown": "fall-mat",
+      "acceptable": [
+       "fall-mat",
+       "overhang"
+      ],
+      "ok": true
+     },
+     {
+      "text": "Did a couple of top rope laps to finish.",
+      "shown": "rope-harness",
+      "acceptable": [
+       "rope-harness"
+      ],
+      "ok": true
+     },
+     {
+      "text": "Long rest and a lot of water.",
+      "shown": "water-bottle",
+      "acceptable": [
+       "water-bottle"
+      ],
+      "ok": true
+     },
+     {
+      "text": "Walked out to a really nice sunset.",
+      "shown": "sunset-car-park",
+      "acceptable": [
+       "sunset-car-park"
+      ],
+      "ok": true
+     }
+    ],
+    "matched": 8,
+    "paced": 4,
+    "prematureReuse": 1,
+    "shots": 8,
+    "faceSeconds": 0,
+    "meanShotSec": 4.24625
+   },
+   "plan": {
+    "title": "Oracle",
+    "shots": [
+     {
+      "vStartSec": 0,
+      "vEndSec": 6,
+      "clipId": "gym-warmup",
+      "sourceInSec": 0,
+      "sourceOutSec": 6,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 6,
+      "vEndSec": 10.29,
+      "clipId": "gym-warmup",
+      "sourceInSec": 0,
+      "sourceOutSec": 4.29,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 10.29,
+      "vEndSec": 14.265,
+      "clipId": "yellow-route",
+      "sourceInSec": 0,
+      "sourceOutSec": 3.975,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 14.265,
+      "vEndSec": 19.22,
+      "clipId": "overhang",
+      "sourceInSec": 0,
+      "sourceOutSec": 4.955,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 19.22,
+      "vEndSec": 22.92,
+      "clipId": "fall-mat",
+      "sourceInSec": 0,
+      "sourceOutSec": 3.7,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 22.92,
+      "vEndSec": 26.995,
+      "clipId": "rope-harness",
+      "sourceInSec": 0,
+      "sourceOutSec": 4.075,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 26.995,
+      "vEndSec": 29.995,
+      "clipId": "water-bottle",
+      "sourceInSec": 0,
+      "sourceOutSec": 3,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 29.995,
+      "vEndSec": 33.97,
+      "clipId": "sunset-car-park",
+      "sourceInSec": 0,
+      "sourceOutSec": 3.975,
+      "matchType": "literal",
+      "reason": "oracle"
+     }
+    ],
+    "overlays": [],
+    "promptVersion": "oracle",
+    "origin": "model",
+    "attempts": 0,
+    "repairs": [
+     "Merged 2 shots shorter than 0.80 s into a neighbour."
+    ],
+    "rejectedBecause": []
+   }
+  },
+  {
+   "day": "03-side-project-night",
+   "run": 1,
+   "ms": 0,
+   "scores": {
+    "valid": true,
+    "errors": [],
+    "sentences": [
+     {
+      "text": "Spent the evening on my side project again.",
+      "shown": "code-editor",
+      "acceptable": [
+       "code-editor",
+       "notebook-sketch"
+      ],
+      "ok": true
+     },
+     {
+      "text": "It's a little app that tracks my climbing sessions.",
+      "shown": "code-editor",
+      "acceptable": [
+       "code-editor",
+       "notebook-sketch"
+      ],
+      "ok": true
+     },
+     {
+      "text": "I started by sketching the new screen on paper.",
+      "shown": "notebook-sketch",
+      "acceptable": [
+       "notebook-sketch"
+      ],
+      "ok": true
+     },
+     {
+      "text": "Then I wrote the code for it in TypeScript.",
+      "shown": "code-editor",
+      "acceptable": [
+       "code-editor"
+      ],
+      "ok": true
+     },
+     {
+      "text": "Of course the tests failed straight away.",
+      "shown": "failing-tests",
+      "acceptable": [
+       "failing-tests"
+      ],
+      "ok": true
+     },
+     {
+      "text": "Three of them, all for the same silly reason.",
+      "shown": "failing-tests",
+      "acceptable": [
+       "failing-tests"
+      ],
+      "ok": true
+     },
+     {
+      "text": "My cat decided to help by sitting on the keyboard.",
+      "shown": "cat-keyboard",
+      "acceptable": [
+       "cat-keyboard"
+      ],
+      "ok": true
+     },
+     {
+      "text": "After an hour of debugging I found the problem.",
+      "shown": "code-editor",
+      "acceptable": [
+       "code-editor",
+       "failing-tests"
+      ],
+      "ok": true
+     },
+     {
+      "text": "A date was stored in the wrong time zone.",
+      "shown": "code-editor",
+      "acceptable": [
+       "code-editor"
+      ],
+      "ok": true
+     },
+     {
+      "text": "Now everything passes.",
+      "shown": "passing-tests",
+      "acceptable": [
+       "passing-tests"
+      ],
+      "ok": true
+     },
+     {
+      "text": "It's way too late and I should be asleep.",
+      "shown": "night-window",
+      "acceptable": [
+       "night-window"
+      ],
+      "ok": true
+     },
+     {
+      "text": "But it feels really good to make progress.",
+      "shown": "passing-tests",
+      "acceptable": [
+       "passing-tests",
+       "notebook-sketch",
+       "code-editor"
+      ],
+      "ok": true
+     }
+    ],
+    "matched": 12,
+    "paced": 22,
+    "prematureReuse": 12,
+    "shots": 24,
+    "faceSeconds": 0,
+    "meanShotSec": 2.0672916666666667
+   },
+   "plan": {
+    "title": "Oracle",
+    "shots": [
+     {
+      "vStartSec": 0,
+      "vEndSec": 2.79,
+      "clipId": "code-editor",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.79,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 2.79,
+      "vEndSec": 4.11,
+      "clipId": "code-editor",
+      "sourceInSec": 0,
+      "sourceOutSec": 1.32,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 4.11,
+      "vEndSec": 6.875,
+      "clipId": "code-editor",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.765,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 6.875,
+      "vEndSec": 8.735,
+      "clipId": "code-editor",
+      "sourceInSec": 0,
+      "sourceOutSec": 1.86,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 8.735,
+      "vEndSec": 11.61,
+      "clipId": "notebook-sketch",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.875,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 11.61,
+      "vEndSec": 13.195,
+      "clipId": "notebook-sketch",
+      "sourceInSec": 0,
+      "sourceOutSec": 1.585,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 13.195,
+      "vEndSec": 16.115,
+      "clipId": "code-editor",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.92,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 16.115,
+      "vEndSec": 17.435,
+      "clipId": "code-editor",
+      "sourceInSec": 0,
+      "sourceOutSec": 1.32,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 17.435,
+      "vEndSec": 19.935,
+      "clipId": "failing-tests",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.5,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 19.935,
+      "vEndSec": 21.255,
+      "clipId": "failing-tests",
+      "sourceInSec": 0,
+      "sourceOutSec": 1.32,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 21.255,
+      "vEndSec": 23.755,
+      "clipId": "failing-tests",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.5,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 23.755,
+      "vEndSec": 25.76,
+      "clipId": "failing-tests",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.005,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 25.76,
+      "vEndSec": 27.76,
+      "clipId": "cat-keyboard",
+      "sourceInSec": 0,
+      "sourceOutSec": 2,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 27.76,
+      "vEndSec": 29.65,
+      "clipId": "cat-keyboard",
+      "sourceInSec": 0,
+      "sourceOutSec": 1.89,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 29.65,
+      "vEndSec": 30.54,
+      "clipId": "cat-keyboard",
+      "sourceInSec": 0,
+      "sourceOutSec": 0.89,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 30.54,
+      "vEndSec": 33.305,
+      "clipId": "code-editor",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.765,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 33.305,
+      "vEndSec": 35,
+      "clipId": "code-editor",
+      "sourceInSec": 0,
+      "sourceOutSec": 1.695,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 35,
+      "vEndSec": 38,
+      "clipId": "code-editor",
+      "sourceInSec": 0,
+      "sourceOutSec": 3,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 38,
+      "vEndSec": 39.13,
+      "clipId": "code-editor",
+      "sourceInSec": 0,
+      "sourceOutSec": 1.13,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 39.13,
+      "vEndSec": 41.285,
+      "clipId": "passing-tests",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.155,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 41.285,
+      "vEndSec": 43.785,
+      "clipId": "night-window",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.5,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 43.785,
+      "vEndSec": 45.36,
+      "clipId": "night-window",
+      "sourceInSec": 0,
+      "sourceOutSec": 1.575,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 45.36,
+      "vEndSec": 47.75,
+      "clipId": "passing-tests",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.39,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 47.75,
+      "vEndSec": 49.615,
+      "clipId": "passing-tests",
+      "sourceInSec": 0,
+      "sourceOutSec": 1.865,
+      "matchType": "literal",
+      "reason": "oracle"
+     }
+    ],
+    "overlays": [],
+    "promptVersion": "oracle",
+    "origin": "model",
+    "attempts": 0,
+    "repairs": [
+     "Moved 7 cuts out of the middle of a word.",
+     "Left 1 cut mid-word: moving it would run past the end of a clip."
+    ],
+    "rejectedBecause": []
+   }
+  },
+  {
+   "day": "04-bad-day",
+   "run": 1,
+   "ms": 0,
+   "scores": {
+    "valid": true,
+    "errors": [],
+    "sentences": [
+     {
+      "text": "Honestly, today was a rough one.",
+      "shown": "rain-window",
+      "acceptable": [
+       "rain-window",
+       "inbox",
+       "broken-build"
+      ],
+      "ok": true
+     },
+     {
+      "text": "I woke up to over two hundred unread emails.",
+      "shown": "inbox",
+      "acceptable": [
+       "inbox"
+      ],
+      "ok": true
+     },
+     {
+      "text": "Then the build broke right before the demo.",
+      "shown": "broken-build",
+      "acceptable": [
+       "broken-build"
+      ],
+      "ok": true
+     },
+     {
+      "text": "My manager asked me for an update three times.",
+      "shown": "inbox",
+      "acceptable": [
+       "inbox",
+       "broken-build",
+       "rain-window"
+      ],
+      "ok": true
+     },
+     {
+      "text": "And it rained all afternoon.",
+      "shown": "rain-window",
+      "acceptable": [
+       "rain-window"
+      ],
+      "ok": true
+     },
+     {
+      "text": "I almost skipped my run.",
+      "shown": "running-shoes",
+      "acceptable": [
+       "running-shoes"
+      ],
+      "ok": true
+     },
+     {
+      "text": "But I went anyway and it helped a lot.",
+      "shown": "running-shoes",
+      "acceptable": [
+       "running-shoes"
+      ],
+      "ok": true
+     },
+     {
+      "text": "Now I'm on the sofa with a tea, feeling much better.",
+      "shown": "tea-mug",
+      "acceptable": [
+       "tea-mug"
+      ],
+      "ok": true
+     }
+    ],
+    "matched": 8,
+    "paced": 9,
+    "prematureReuse": 5,
+    "shots": 10,
+    "faceSeconds": 0,
+    "meanShotSec": 3.134
+   },
+   "plan": {
+    "title": "Oracle",
+    "shots": [
+     {
+      "vStartSec": 0,
+      "vEndSec": 3.55,
+      "clipId": "rain-window",
+      "sourceInSec": 0,
+      "sourceOutSec": 3.55,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 3.55,
+      "vEndSec": 7.55,
+      "clipId": "inbox",
+      "sourceInSec": 0,
+      "sourceOutSec": 4,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 7.55,
+      "vEndSec": 8.35,
+      "clipId": "inbox",
+      "sourceInSec": 0,
+      "sourceOutSec": 0.8,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 8.35,
+      "vEndSec": 11.845,
+      "clipId": "broken-build",
+      "sourceInSec": 0.505,
+      "sourceOutSec": 4,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 11.845,
+      "vEndSec": 15.61,
+      "clipId": "inbox",
+      "sourceInSec": 0,
+      "sourceOutSec": 3.765,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 15.61,
+      "vEndSec": 19.13,
+      "clipId": "rain-window",
+      "sourceInSec": 0,
+      "sourceOutSec": 3.52,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 19.13,
+      "vEndSec": 21.705,
+      "clipId": "running-shoes",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.575,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 21.705,
+      "vEndSec": 25.67,
+      "clipId": "running-shoes",
+      "sourceInSec": 0,
+      "sourceOutSec": 3.965,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 25.67,
+      "vEndSec": 29.67,
+      "clipId": "tea-mug",
+      "sourceInSec": 0,
+      "sourceOutSec": 4,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 29.67,
+      "vEndSec": 31.34,
+      "clipId": "tea-mug",
+      "sourceInSec": 0,
+      "sourceOutSec": 1.67,
+      "matchType": "literal",
+      "reason": "oracle"
+     }
+    ],
+    "overlays": [],
+    "promptVersion": "oracle",
+    "origin": "model",
+    "attempts": 0,
+    "repairs": [
+     "Moved 1 cut out of the middle of a word.",
+     "Lengthened 1 shot to the 0.80 s minimum by moving a cut.",
+     "Merged 2 shots shorter than 0.80 s into a neighbour."
+    ],
+    "rejectedBecause": []
+   }
+  },
+  {
+   "day": "05-single-clip",
+   "run": 1,
+   "ms": 0,
+   "scores": {
+    "valid": true,
+    "errors": [],
+    "sentences": [
+     {
+      "text": "Short one today because it was all desk work.",
+      "shown": "desk",
+      "acceptable": [
+       "desk"
+      ],
+      "ok": true
+     },
+     {
+      "text": "I wrote documentation for most of the morning.",
+      "shown": "desk",
+      "acceptable": [
+       "desk"
+      ],
+      "ok": true
+     },
+     {
+      "text": "Then reviewed pull requests until the afternoon.",
+      "shown": "desk",
+      "acceptable": [
+       "desk"
+      ],
+      "ok": true
+     },
+     {
+      "text": "Not exciting, but it all needed doing.",
+      "shown": "desk",
+      "acceptable": [
+       "desk"
+      ],
+      "ok": true
+     }
+    ],
+    "matched": 4,
+    "paced": 1,
+    "prematureReuse": 0,
+    "shots": 4,
+    "faceSeconds": 0,
+    "meanShotSec": 4.19125
+   },
+   "plan": {
+    "title": "Oracle",
+    "shots": [
+     {
+      "vStartSec": 0,
+      "vEndSec": 4.375,
+      "clipId": "desk",
+      "sourceInSec": 0,
+      "sourceOutSec": 4.375,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 4.375,
+      "vEndSec": 8.625,
+      "clipId": "desk",
+      "sourceInSec": 0,
+      "sourceOutSec": 4.25,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 8.625,
+      "vEndSec": 12.83,
+      "clipId": "desk",
+      "sourceInSec": 0,
+      "sourceOutSec": 4.205,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 12.83,
+      "vEndSec": 16.765,
+      "clipId": "desk",
+      "sourceInSec": 0,
+      "sourceOutSec": 3.935,
+      "matchType": "literal",
+      "reason": "oracle"
+     }
+    ],
+    "overlays": [],
+    "promptVersion": "oracle",
+    "origin": "model",
+    "attempts": 0,
+    "repairs": [],
+    "rejectedBecause": []
+   }
+  },
+  {
+   "day": "06-one-sentence",
+   "run": 1,
+   "ms": 0,
+   "scores": {
+    "valid": true,
+    "errors": [],
+    "sentences": [
+     {
+      "text": "Quick one today: I passed my driving test!",
+      "shown": "car-l-plates",
+      "acceptable": [
+       "car-l-plates"
+      ],
+      "ok": true
+     }
+    ],
+    "matched": 1,
+    "paced": 1,
+    "prematureReuse": 1,
+    "shots": 2,
+    "faceSeconds": 0,
+    "meanShotSec": 3.5675
+   },
+   "plan": {
+    "title": "Oracle",
+    "shots": [
+     {
+      "vStartSec": 0,
+      "vEndSec": 4.645,
+      "clipId": "car-l-plates",
+      "sourceInSec": 0,
+      "sourceOutSec": 4.645,
+      "matchType": "literal",
+      "reason": "oracle"
+     },
+     {
+      "vStartSec": 4.645,
+      "vEndSec": 7.135,
+      "clipId": "car-l-plates",
+      "sourceInSec": 0,
+      "sourceOutSec": 2.49,
+      "matchType": "literal",
+      "reason": "oracle"
+     }
+    ],
+    "overlays": [],
+    "promptVersion": "oracle",
+    "origin": "model",
+    "attempts": 0,
+    "repairs": [
+     "Moved 1 cut out of the middle of a word."
+    ],
+    "rejectedBecause": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+preload = ["./scripts/bun-text-loader.ts"]
+
+[test]
+preload = ["./scripts/bun-text-loader.ts"]

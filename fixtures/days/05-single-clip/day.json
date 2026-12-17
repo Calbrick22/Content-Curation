@@ -1,0 +1,59 @@
+{
+  "id": "05-single-clip",
+  "topic": "a quiet desk day with one clip",
+  "edgeCases": [
+    "a single clip"
+  ],
+  "voiceover": {
+    "leadInSec": 0.3,
+    "tailSec": 0.4,
+    "sentences": [
+      {
+        "text": "Short one today because it was all desk work.",
+        "acceptable": [
+          "desk"
+        ]
+      },
+      {
+        "text": "I wrote documentation for most of the morning.",
+        "acceptable": [
+          "desk"
+        ]
+      },
+      {
+        "text": "Then reviewed pull requests until the afternoon.",
+        "acceptable": [
+          "desk"
+        ]
+      },
+      {
+        "text": "Not exciting, but it all needed doing.",
+        "acceptable": [
+          "desk"
+        ]
+      }
+    ]
+  },
+  "clips": [
+    {
+      "id": "desk",
+      "scenes": [
+        {
+          "seconds": 8,
+          "bg": "#2a3a4a",
+          "title": "DESK WITH LAPTOP",
+          "lines": [
+            "documents open",
+            "notes"
+          ]
+        }
+      ],
+      "tags": [
+        "desk",
+        "laptop",
+        "work",
+        "documents"
+      ]
+    }
+  ]
+}

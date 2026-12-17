@@ -11,9 +11,13 @@
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "lint": "eslint src --ext .ts,.tsx",
     "lint:fix": "eslint src --ext .ts,.tsx --fix",
-    "format": "prettier src --write"
+    "format": "prettier src --write",
+    "test": "bun test src scripts",
+    "fixtures": "bun scripts/eval/make-fixtures.ts",
+    "eval": "bun scripts/eval/run-eval.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
     "@hello-pangea/dnd": "^18.0.1",
     "@hugeicons/core-free-icons": "^3.3.0",
     "@hugeicons/react": "^1.1.6",

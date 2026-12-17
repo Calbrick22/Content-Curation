@@ -1,3 +1,4 @@
+import type { AiUsage, ClipDescription, EditPlan } from "@/ai/schemas";
 import type {
 	TranscriptionSegment,
 	TranscriptionWord,
@@ -25,6 +26,17 @@ export interface DayTranscript {
 	createdAt: string;
 }
 
+/** The draft edit for a day, before it is applied to the timeline. */
+export interface DayDraft {
+	plan: EditPlan;
+	/** What the planner was told about each clip. */
+	catalog: ClipDescription[];
+	/** The clips and voiceover the draft was built from, to spot changes. */
+	inputsKey: string;
+	notices: string[];
+	createdAt: string;
+}
+
 /**
  * One day's entry. The clips and the voiceover live in an ordinary editor
  * project (`projectId`); this record adds what the editor doesn't track.
@@ -39,6 +51,10 @@ export interface DayRecord {
 	dayNumber: number;
 	voiceover: DayVoiceover | null;
 	transcript: DayTranscript | null;
+	/** Missing on records from before the AI draft existed. */
+	draft?: DayDraft | null;
+	/** Every AI call made for this day, for the cost panel. */
+	aiUsage?: AiUsage[];
 	createdAt: string;
 	updatedAt: string;
 }

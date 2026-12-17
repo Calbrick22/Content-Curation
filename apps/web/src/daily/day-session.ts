@@ -1,3 +1,10 @@
+import {
+	buildDraftWithAi,
+	buildDraftWithoutAi,
+	type DraftProgress,
+	type DraftResult,
+} from "@/ai/build-draft";
+import type { TimedTranscript } from "@/ai/schemas";
 import { EditorCore } from "@/core";
 import { decodeAudioToFloat32 } from "@/media/audio";
 import { processMediaAssets } from "@/media/processing";
@@ -12,7 +19,7 @@ import {
 	DAY_TRANSCRIPTION_MODEL,
 } from "./config";
 import { deleteDay, listDays, saveDay, toLocalDateKey } from "./day-store";
-import type { DayRecord } from "./types";
+import type { DayDraft, DayRecord } from "./types";
 
 export interface VoiceRecording {
 	blob: Blob;
@@ -230,7 +237,11 @@ export async function transcribeVoiceover({
 	const asset = getVoiceoverAsset({ day });
 	if (!asset) throw new Error("There's no voiceover to transcribe yet.");
 
-	onProgress?.({ status: "loading-model", progress: 0, message: "Preparing audio..." });
+	onProgress?.({
+		status: "loading-model",
+		progress: 0,
+		message: "Preparing audio...",
+	});
 	const { samples } = await decodeAudioToFloat32({
 		audioBlob: asset.file,
 		sampleRate: DEFAULT_TRANSCRIPTION_SAMPLE_RATE,
@@ -244,7 +255,11 @@ export async function transcribeVoiceover({
 	});
 	const modelReadyMs = performance.now() - modelStartedAt;
 
-	onProgress?.({ status: "transcribing", progress: 0, message: "Transcribing..." });
+	onProgress?.({
+		status: "transcribing",
+		progress: 0,
+		message: "Transcribing...",
+	});
 	const transcribeStartedAt = performance.now();
 	const result = await transcriptionService.transcribe({
 		audioData: samples,
@@ -269,5 +284,79 @@ export async function transcribeVoiceover({
 			},
 			createdAt: new Date().toISOString(),
 		},
+	});
+}
+
+/** Identifies the clips and voiceover a draft was built from. */
+export function draftInputsKey({
+	day,
+	clips,
+}: {
+	day: DayRecord;
+	clips: MediaAsset[];
+}): string {
+	return [
+		clips.map((clip) => clip.id).join(","),
+		day.voiceover?.assetId ?? "",
+		day.transcript?.createdAt ?? "",
+	].join("|");
+}
+
+export function isDraftCurrent({
+	day,
+	clips,
+}: {
+	day: DayRecord;
+	clips: MediaAsset[];
+}): boolean {
+	return (
+		Boolean(day.draft) &&
+		day.draft?.inputsKey === draftInputsKey({ day, clips })
+	);
+}
+
+function dayTranscript(day: DayRecord): TimedTranscript {
+	if (!day.voiceover || !day.transcript) {
+		throw new Error("Record and transcribe a voiceover first.");
+	}
+	return {
+		durationSec: day.voiceover.durationSec,
+		words: day.transcript.words,
+	};
+}
+
+/**
+ * Builds the day's draft plan and saves it with the AI usage. With
+ * `useAi: false` the plan is made in code (clips in order).
+ */
+export async function buildDayDraft({
+	day,
+	useAi,
+	reason = "AI draft not used.",
+	onProgress,
+}: {
+	day: DayRecord;
+	useAi: boolean;
+	reason?: string;
+	onProgress?: (progress: DraftProgress) => void;
+}): Promise<DayRecord> {
+	await openDay({ day });
+	const clips = getDayClips({ day });
+	if (clips.length === 0) throw new Error("Add some clips first.");
+	const transcript = dayTranscript(day);
+	const result: DraftResult = useAi
+		? await buildDraftWithAi({ clips, transcript, onProgress })
+		: buildDraftWithoutAi({ clips, transcript, reason });
+	const draft: DayDraft = {
+		plan: result.plan,
+		catalog: result.catalog,
+		inputsKey: draftInputsKey({ day, clips }),
+		notices: result.notices,
+		createdAt: new Date().toISOString(),
+	};
+	return saveDay({
+		...day,
+		draft,
+		aiUsage: [...(day.aiUsage ?? []), ...result.usage],
 	});
 }

@@ -1,0 +1,209 @@
+{
+  "id": "03-side-project-night",
+  "topic": "side project: coding an app late at night",
+  "edgeCases": [
+    "voiceover much longer than all the footage"
+  ],
+  "voiceover": {
+    "leadInSec": 0.3,
+    "tailSec": 0.5,
+    "sentences": [
+      {
+        "text": "Spent the evening on my side project again.",
+        "acceptable": [
+          "code-editor",
+          "notebook-sketch"
+        ]
+      },
+      {
+        "text": "It's a little app that tracks my climbing sessions.",
+        "acceptable": [
+          "code-editor",
+          "notebook-sketch"
+        ]
+      },
+      {
+        "text": "I started by sketching the new screen on paper.",
+        "acceptable": [
+          "notebook-sketch"
+        ]
+      },
+      {
+        "text": "Then I wrote the code for it in TypeScript.",
+        "acceptable": [
+          "code-editor"
+        ]
+      },
+      {
+        "text": "Of course the tests failed straight away.",
+        "acceptable": [
+          "failing-tests"
+        ]
+      },
+      {
+        "text": "Three of them, all for the same silly reason.",
+        "acceptable": [
+          "failing-tests"
+        ]
+      },
+      {
+        "text": "My cat decided to help by sitting on the keyboard.",
+        "acceptable": [
+          "cat-keyboard"
+        ]
+      },
+      {
+        "text": "After an hour of debugging I found the problem.",
+        "acceptable": [
+          "code-editor",
+          "failing-tests"
+        ]
+      },
+      {
+        "text": "A date was stored in the wrong time zone.",
+        "acceptable": [
+          "code-editor"
+        ]
+      },
+      {
+        "text": "Now everything passes.",
+        "acceptable": [
+          "passing-tests"
+        ]
+      },
+      {
+        "text": "It's way too late and I should be asleep.",
+        "acceptable": [
+          "night-window"
+        ]
+      },
+      {
+        "text": "But it feels really good to make progress.",
+        "acceptable": [
+          "passing-tests",
+          "notebook-sketch",
+          "code-editor"
+        ]
+      }
+    ]
+  },
+  "clips": [
+    {
+      "id": "code-editor",
+      "scenes": [
+        {
+          "seconds": 3,
+          "bg": "#1b1b2f",
+          "title": "CODE EDITOR",
+          "lines": [
+            "typescript file",
+            "dark theme"
+          ]
+        }
+      ],
+      "tags": [
+        "code",
+        "typescript",
+        "programming",
+        "laptop"
+      ]
+    },
+    {
+      "id": "failing-tests",
+      "scenes": [
+        {
+          "seconds": 2.5,
+          "bg": "#3a0f0f",
+          "title": "TEST RUNNER",
+          "lines": [
+            "3 tests failing",
+            "red output"
+          ]
+        }
+      ],
+      "tags": [
+        "tests",
+        "failing",
+        "bug",
+        "error"
+      ]
+    },
+    {
+      "id": "passing-tests",
+      "scenes": [
+        {
+          "seconds": 2.5,
+          "bg": "#0f3a17",
+          "title": "TEST RUNNER",
+          "lines": [
+            "all tests passing",
+            "green output"
+          ]
+        }
+      ],
+      "tags": [
+        "tests",
+        "passing",
+        "success"
+      ]
+    },
+    {
+      "id": "notebook-sketch",
+      "scenes": [
+        {
+          "seconds": 3,
+          "bg": "#e8e0c8",
+          "title": "NOTEBOOK",
+          "lines": [
+            "hand drawn app sketch",
+            "pen"
+          ]
+        }
+      ],
+      "tags": [
+        "sketch",
+        "notebook",
+        "design",
+        "paper"
+      ]
+    },
+    {
+      "id": "cat-keyboard",
+      "scenes": [
+        {
+          "seconds": 2,
+          "bg": "#5a4a3a",
+          "title": "CAT ON KEYBOARD",
+          "lines": [
+            "fluffy cat",
+            "laptop"
+          ]
+        }
+      ],
+      "tags": [
+        "cat",
+        "keyboard",
+        "pet"
+      ]
+    },
+    {
+      "id": "night-window",
+      "scenes": [
+        {
+          "seconds": 2.5,
+          "bg": "#0a0a1a",
+          "title": "WINDOW AT NIGHT",
+          "lines": [
+            "dark street",
+            "late"
+          ]
+        }
+      ],
+      "tags": [
+        "night",
+        "late",
+        "window"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,241 @@
+{
+  "id": "01-launch-day",
+  "topic": "career: a release, then climbing after work",
+  "edgeCases": [
+    "topic change mid-voiceover",
+    "silence at the start and end"
+  ],
+  "voiceover": {
+    "leadInSec": 1.6,
+    "tailSec": 2.2,
+    "sentences": [
+      {
+        "text": "Today we finally shipped the release I've been working on for a month.",
+        "acceptable": [
+          "laptop-terminal"
+        ]
+      },
+      {
+        "text": "The deploy went green on the first try.",
+        "acceptable": [
+          "laptop-terminal"
+        ]
+      },
+      {
+        "text": "Then I showed the new dashboard to the whole team.",
+        "acceptable": [
+          "dashboard-chart",
+          "team-standup"
+        ]
+      },
+      {
+        "text": "Everyone loved the revenue chart.",
+        "acceptable": [
+          "dashboard-chart"
+        ]
+      },
+      {
+        "text": "I celebrated with a very large coffee.",
+        "acceptable": [
+          "coffee-cup"
+        ]
+      },
+      {
+        "text": "After work I took the train straight to the climbing gym.",
+        "acceptable": [
+          "commute-train",
+          "climbing-wall"
+        ]
+      },
+      {
+        "text": "I finally sent the purple problem I've been stuck on for weeks.",
+        "acceptable": [
+          "climbing-wall",
+          "chalk-hands"
+        ]
+      },
+      {
+        "text": "My hands are completely wrecked.",
+        "acceptable": [
+          "chalk-hands"
+        ]
+      },
+      {
+        "text": "Pasta for dinner and an early night.",
+        "acceptable": [
+          "dinner-plate"
+        ]
+      }
+    ]
+  },
+  "clips": [
+    {
+      "id": "laptop-terminal",
+      "scenes": [
+        {
+          "seconds": 6,
+          "bg": "#10243a",
+          "title": "LAPTOP SCREEN",
+          "lines": [
+            "terminal: deploy succeeded",
+            "green checkmarks"
+          ]
+        }
+      ],
+      "tags": [
+        "deploy",
+        "release",
+        "laptop",
+        "terminal",
+        "ship"
+      ]
+    },
+    {
+      "id": "dashboard-chart",
+      "scenes": [
+        {
+          "seconds": 5,
+          "bg": "#1f4e3d",
+          "title": "DASHBOARD ON MONITOR",
+          "lines": [
+            "revenue chart going up",
+            "new reporting dashboard"
+          ]
+        }
+      ],
+      "tags": [
+        "dashboard",
+        "chart",
+        "revenue",
+        "monitor"
+      ]
+    },
+    {
+      "id": "team-standup",
+      "scenes": [
+        {
+          "seconds": 5,
+          "bg": "#4a3b2a",
+          "title": "MEETING ROOM",
+          "lines": [
+            "whiteboard with sticky notes",
+            "team standup"
+          ]
+        }
+      ],
+      "tags": [
+        "team",
+        "meeting",
+        "whiteboard",
+        "standup"
+      ]
+    },
+    {
+      "id": "coffee-cup",
+      "scenes": [
+        {
+          "seconds": 4,
+          "bg": "#5b3a29",
+          "title": "COFFEE CUP ON DESK",
+          "lines": [
+            "flat white",
+            "steam rising"
+          ]
+        }
+      ],
+      "tags": [
+        "coffee",
+        "break",
+        "desk"
+      ]
+    },
+    {
+      "id": "commute-train",
+      "scenes": [
+        {
+          "seconds": 6,
+          "bg": "#202040",
+          "title": "TRAIN WINDOW",
+          "lines": [
+            "evening commute",
+            "city lights passing"
+          ]
+        }
+      ],
+      "tags": [
+        "train",
+        "commute",
+        "travel"
+      ]
+    },
+    {
+      "id": "climbing-wall",
+      "scenes": [
+        {
+          "seconds": 3.5,
+          "bg": "#3d2f4f",
+          "title": "CLIMBING GYM ENTRANCE",
+          "lines": [
+            "chalk bag",
+            "climbing shoes"
+          ]
+        },
+        {
+          "seconds": 3.5,
+          "bg": "#5a2a6e",
+          "title": "CLIMBING WALL",
+          "lines": [
+            "purple route",
+            "bouldering problem"
+          ]
+        }
+      ],
+      "tags": [
+        "climbing",
+        "bouldering",
+        "gym",
+        "purple"
+      ]
+    },
+    {
+      "id": "chalk-hands",
+      "scenes": [
+        {
+          "seconds": 4,
+          "bg": "#6b6b6b",
+          "title": "CHALKED HANDS",
+          "lines": [
+            "close up",
+            "chalk dust",
+            "sore fingers"
+          ]
+        }
+      ],
+      "tags": [
+        "hands",
+        "chalk",
+        "climbing"
+      ]
+    },
+    {
+      "id": "dinner-plate",
+      "scenes": [
+        {
+          "seconds": 4,
+          "bg": "#7a4a1a",
+          "title": "DINNER PLATE",
+          "lines": [
+            "pasta",
+            "kitchen table"
+          ]
+        }
+      ],
+      "tags": [
+        "dinner",
+        "pasta",
+        "food",
+        "home"
+      ]
+    }
+  ]
+}

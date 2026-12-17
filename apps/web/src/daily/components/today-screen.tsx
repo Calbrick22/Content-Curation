@@ -32,6 +32,7 @@ import {
 } from "../day-session";
 import type { DayRecord } from "../types";
 import { useVoiceRecorder } from "../use-voice-recorder";
+import { DraftStep } from "./draft-step";
 
 function formatClock(seconds: number): string {
 	const whole = Math.max(0, Math.floor(seconds));
@@ -48,8 +49,11 @@ export function TodayScreen() {
 	const [nextDayNumber, setNextDayNumber] = useState(1);
 	const [addingCount, setAddingCount] = useState(0);
 	const [savingVoice, setSavingVoice] = useState(false);
-	const [transcription, setTranscription] = useState<TranscriptionProgress | null>(null);
-	const [transcriptionError, setTranscriptionError] = useState<string | null>(null);
+	const [transcription, setTranscription] =
+		useState<TranscriptionProgress | null>(null);
+	const [transcriptionError, setTranscriptionError] = useState<string | null>(
+		null,
+	);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const voiceoverRef = useRef<HTMLDivElement>(null);
 
@@ -77,7 +81,9 @@ export function TodayScreen() {
 				setDay(result.today);
 				setNextDayNumber(result.nextDayNumber);
 			} catch (error) {
-				toast.error("Couldn't load today", { description: errorMessage(error) });
+				toast.error("Couldn't load today", {
+					description: errorMessage(error),
+				});
 			} finally {
 				if (!cancelled) setLoading(false);
 			}
@@ -96,7 +102,11 @@ export function TodayScreen() {
 
 	const runTranscription = useCallback(async (target: DayRecord) => {
 		setTranscriptionError(null);
-		setTranscription({ status: "loading-model", progress: 0, message: "Getting ready..." });
+		setTranscription({
+			status: "loading-model",
+			progress: 0,
+			message: "Getting ready...",
+		});
 		try {
 			const updated = await transcribeVoiceover({
 				day: target,
@@ -134,7 +144,9 @@ export function TodayScreen() {
 			updated = await saveVoiceover({ day: target, recording });
 			setDay(updated);
 		} catch (error) {
-			toast.error("Couldn't save the recording", { description: errorMessage(error) });
+			toast.error("Couldn't save the recording", {
+				description: errorMessage(error),
+			});
 			return;
 		} finally {
 			setSavingVoice(false);
@@ -150,7 +162,10 @@ export function TodayScreen() {
 	// Bring the timer and stop button into view when recording starts.
 	useEffect(() => {
 		if (recorder.status === "recording") {
-			voiceoverRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+			voiceoverRef.current?.scrollIntoView({
+				behavior: "smooth",
+				block: "center",
+			});
 		}
 	}, [recorder.status]);
 
@@ -166,7 +181,10 @@ export function TodayScreen() {
 	if (loading) {
 		return (
 			<div className="flex min-h-dvh items-center justify-center">
-				<Loader2 className="text-muted-foreground size-6 animate-spin" aria-label="Loading" />
+				<Loader2
+					className="text-muted-foreground size-6 animate-spin"
+					aria-label="Loading"
+				/>
 			</div>
 		);
 	}
@@ -177,9 +195,11 @@ export function TodayScreen() {
 		day: "numeric",
 		month: "long",
 	}).format(new Date());
-	const isRecording = recorder.status === "recording" || recorder.status === "requesting";
+	const isRecording =
+		recorder.status === "recording" || recorder.status === "requesting";
 	const voiceBusy = isRecording || savingVoice || transcription !== null;
-	const canOpenEditor = Boolean(day) && (clips.length > 0 || Boolean(day?.voiceover));
+	const canOpenEditor =
+		Boolean(day) && (clips.length > 0 || Boolean(day?.voiceover));
 
 	return (
 		<div className="bg-background min-h-dvh">
@@ -194,16 +214,25 @@ export function TodayScreen() {
 							className="invert dark:invert-0"
 						/>
 						<div>
-							<h1 className="text-xl leading-tight font-bold">Day {dayNumber}</h1>
+							<h1 className="text-xl leading-tight font-bold">
+								Day {dayNumber}
+							</h1>
 							<p className="text-muted-foreground text-sm">{dateLabel}</p>
 						</div>
 					</div>
-					<Link href="/projects" className="text-muted-foreground text-sm underline-offset-4 hover:underline">
+					<Link
+						href="/projects"
+						className="text-muted-foreground text-sm underline-offset-4 hover:underline"
+					>
 						All projects
 					</Link>
 				</header>
 
-				<Step number={1} title="Today's clips" hint="The snapshots you filmed today.">
+				<Step
+					number={1}
+					title="Today's clips"
+					hint="The snapshots you filmed today."
+				>
 					<input
 						ref={fileInputRef}
 						type="file"
@@ -220,10 +249,17 @@ export function TodayScreen() {
 					{clips.length > 0 && (
 						<ul className="grid grid-cols-3 gap-2" aria-label="Clips">
 							{clips.map((clip) => (
-								<li key={clip.id} className="bg-muted relative aspect-[9/16] overflow-hidden rounded-lg">
+								<li
+									key={clip.id}
+									className="bg-muted relative aspect-[9/16] overflow-hidden rounded-lg"
+								>
 									{clip.thumbnailUrl ? (
 										// eslint-disable-next-line @next/next/no-img-element
-										<img src={clip.thumbnailUrl} alt={clip.name} className="size-full object-cover" />
+										<img
+											src={clip.thumbnailUrl}
+											alt={clip.name}
+											className="size-full object-cover"
+										/>
 									) : (
 										<div className="text-muted-foreground flex size-full items-center justify-center p-2 text-center text-xs">
 											{clip.name}
@@ -266,11 +302,20 @@ export function TodayScreen() {
 					</Button>
 				</Step>
 
-				<Step number={2} title="Voiceover" hint="Talk about your day. Up to 3 minutes.">
+				<Step
+					number={2}
+					title="Voiceover"
+					hint="Talk about your day. Up to 3 minutes."
+				>
 					{voiceoverAsset?.url && !isRecording && (
 						<div className="flex flex-col gap-2">
 							{/* biome-ignore lint/a11y/useMediaCaption: it's the user's own voice; the transcript is shown below */}
-							<audio controls src={voiceoverAsset.url} className="w-full" data-testid="voiceover-player" />
+							<audio
+								controls
+								src={voiceoverAsset.url}
+								className="w-full"
+								data-testid="voiceover-player"
+							/>
 							<p className="text-muted-foreground text-xs">
 								{formatClock(day?.voiceover?.durationSec ?? 0)} recorded
 							</p>
@@ -278,8 +323,14 @@ export function TodayScreen() {
 					)}
 
 					{isRecording ? (
-						<div ref={voiceoverRef} className="flex flex-col items-center gap-4 py-2">
-							<p className="text-3xl font-semibold tabular-nums" aria-live="polite">
+						<div
+							ref={voiceoverRef}
+							className="flex flex-col items-center gap-4 py-2"
+						>
+							<p
+								className="text-3xl font-semibold tabular-nums"
+								aria-live="polite"
+							>
 								{formatClock(recorder.elapsedSec)}
 							</p>
 							<LevelMeter level={recorder.level} />
@@ -293,7 +344,9 @@ export function TodayScreen() {
 								<Square className="size-7 fill-current" />
 							</button>
 							<p className="text-muted-foreground text-xs">
-								{recorder.status === "requesting" ? "Waiting for the microphone..." : "Tap to stop"}
+								{recorder.status === "requesting"
+									? "Waiting for the microphone..."
+									: "Tap to stop"}
 							</p>
 						</div>
 					) : (
@@ -331,7 +384,11 @@ export function TodayScreen() {
 					)}
 				</Step>
 
-				<Step number={3} title="Transcript" hint="Used to match your clips to what you say.">
+				<Step
+					number={3}
+					title="Transcript"
+					hint="Used to match your clips to what you say."
+				>
 					{transcription ? (
 						<div className="flex flex-col gap-2" aria-live="polite">
 							<div className="flex items-center gap-2 text-sm">
@@ -356,7 +413,10 @@ export function TodayScreen() {
 						<div className="flex flex-col gap-3" data-testid="transcript">
 							<ol className="flex flex-col gap-2">
 								{day.transcript.segments.map((segment) => (
-									<li key={`${segment.start}-${segment.text}`} className="flex gap-3 text-sm">
+									<li
+										key={`${segment.start}-${segment.text}`}
+										className="flex gap-3 text-sm"
+									>
 										<span className="text-muted-foreground w-9 shrink-0 tabular-nums">
 											{formatClock(segment.start)}
 										</span>
@@ -364,7 +424,10 @@ export function TodayScreen() {
 									</li>
 								))}
 							</ol>
-							<p className="text-muted-foreground text-xs" data-testid="transcript-stats">
+							<p
+								className="text-muted-foreground text-xs"
+								data-testid="transcript-stats"
+							>
 								{day.transcript.words.length} words with timings
 								{day.transcript.timings &&
 									` · model ready in ${(day.transcript.timings.modelReadyMs / 1000).toFixed(1)} s, transcribed in ${(day.transcript.timings.transcribeMs / 1000).toFixed(1)} s`}
@@ -376,7 +439,10 @@ export function TodayScreen() {
 								Transcription failed: {transcriptionError}
 							</p>
 							{day && (
-								<Button variant="outline" onClick={() => void runTranscription(day)}>
+								<Button
+									variant="outline"
+									onClick={() => void runTranscription(day)}
+								>
 									Try again
 								</Button>
 							)}
@@ -386,6 +452,19 @@ export function TodayScreen() {
 							Appears here after you record.
 						</p>
 					)}
+				</Step>
+
+				<Step
+					number={4}
+					title="Draft"
+					hint="Picks a clip for each moment of your voiceover."
+				>
+					<DraftStep
+						day={day}
+						clips={clips}
+						onDayChange={setDay}
+						disabled={voiceBusy}
+					/>
 				</Step>
 			</div>
 
