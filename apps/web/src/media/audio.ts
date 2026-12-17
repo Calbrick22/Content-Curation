@@ -67,8 +67,14 @@ export async function decodeAudioToFloat32({
 	sampleRate?: number;
 }): Promise<DecodedAudio> {
 	const audioContext = createAudioContext({ sampleRate });
-	const arrayBuffer = await audioBlob.arrayBuffer();
-	const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+	let audioBuffer: AudioBuffer;
+	try {
+		const arrayBuffer = await audioBlob.arrayBuffer();
+		audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+	} finally {
+		// Browsers (iOS Safari especially) cap how many contexts can be open.
+		void audioContext.close().catch(() => {});
+	}
 
 	// mix down to mono
 	const numChannels = audioBuffer.numberOfChannels;

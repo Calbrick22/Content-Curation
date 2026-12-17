@@ -7,7 +7,8 @@ A personal app for a faceless daily-journal TikTok account. Each day: pick the c
 ## Status
 
 - **Phase 0 (done):** the OpenCut Classic editor runs on its own, with no database, auth, analytics or marketing site.
-- **Phases 1–5:** the daily flow, AI draft, mobile tweaks and deployment are still to come.
+- **Phase 1 (done):** the Today screen (`/today`): add the day's clips, record a voiceover in the app, and get a word-timed transcript on the device.
+- **Phases 2–5:** the AI draft, mobile tweaks and deployment are still to come.
 
 ## Running locally
 
@@ -21,7 +22,7 @@ bun install
 cd apps/web && bun run dev
 ```
 
-Then open http://localhost:3000. No `.env` file is needed. Optional settings are listed in `apps/web/.env.example`.
+Then open http://localhost:3000, which goes to the Today screen. No `.env` file is needed. Optional settings are listed in `apps/web/.env.example`.
 
 ## Credits
 

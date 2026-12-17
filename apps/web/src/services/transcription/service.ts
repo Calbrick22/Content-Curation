@@ -14,7 +14,7 @@ type ProgressCallback = (progress: TranscriptionProgress) => void;
 
 class TranscriptionService {
 	private worker: Worker | null = null;
-	private currentModelId: TranscriptionModelId | null = null;
+	private currentHuggingFaceId: string | null = null;
 	private isInitialized = false;
 	private isInitializing = false;
 
@@ -22,14 +22,17 @@ class TranscriptionService {
 		audioData,
 		language = "auto",
 		modelId = DEFAULT_TRANSCRIPTION_MODEL,
+		wordTimestamps = false,
 		onProgress,
 	}: {
 		audioData: Float32Array;
 		language?: TranscriptionLanguage;
 		modelId?: TranscriptionModelId;
+		/** Return per-word timings (uses the model's timestamped export). */
+		wordTimestamps?: boolean;
 		onProgress?: ProgressCallback;
 	}): Promise<TranscriptionResult> {
-		await this.ensureWorker({ modelId, onProgress });
+		await this.ensureWorker({ modelId, wordTimestamps, onProgress });
 
 		return new Promise((resolve, reject) => {
 			if (!this.worker) {
@@ -54,6 +57,7 @@ class TranscriptionService {
 						resolve({
 							text: response.text,
 							segments: response.segments,
+							words: response.words,
 							language,
 						});
 						break;
@@ -76,8 +80,22 @@ class TranscriptionService {
 				type: "transcribe",
 				audio: audioData,
 				language,
+				wordTimestamps,
 			} satisfies WorkerMessage);
 		});
+	}
+
+	/** Downloads and loads the model ahead of time (no-op if already loaded). */
+	async prepare({
+		modelId = DEFAULT_TRANSCRIPTION_MODEL,
+		wordTimestamps = false,
+		onProgress,
+	}: {
+		modelId?: TranscriptionModelId;
+		wordTimestamps?: boolean;
+		onProgress?: ProgressCallback;
+	} = {}): Promise<void> {
+		await this.ensureWorker({ modelId, wordTimestamps, onProgress });
 	}
 
 	cancel() {
@@ -86,12 +104,21 @@ class TranscriptionService {
 
 	private async ensureWorker({
 		modelId,
+		wordTimestamps,
 		onProgress,
 	}: {
 		modelId: TranscriptionModelId;
+		wordTimestamps: boolean;
 		onProgress?: ProgressCallback;
 	}): Promise<void> {
-		const needsNewModel = this.currentModelId !== modelId;
+		const model = TRANSCRIPTION_MODELS.find((m) => m.id === modelId);
+		if (!model) {
+			throw new Error(`Unknown model: ${modelId}`);
+		}
+		const huggingFaceId = wordTimestamps
+			? model.wordTimestampsHuggingFaceId
+			: model.huggingFaceId;
+		const needsNewModel = this.currentHuggingFaceId !== huggingFaceId;
 
 		if (this.worker && this.isInitialized && !needsNewModel) {
 			return;
@@ -105,11 +132,6 @@ class TranscriptionService {
 		this.terminate();
 		this.isInitializing = true;
 		this.isInitialized = false;
-
-		const model = TRANSCRIPTION_MODELS.find((m) => m.id === modelId);
-		if (!model) {
-			throw new Error(`Unknown model: ${modelId}`);
-		}
 
 		this.worker = new Worker(new URL("./worker.ts", import.meta.url), {
 			type: "module",
@@ -137,7 +159,7 @@ class TranscriptionService {
 						this.worker?.removeEventListener("message", handleMessage);
 						this.isInitialized = true;
 						this.isInitializing = false;
-						this.currentModelId = modelId;
+						this.currentHuggingFaceId = huggingFaceId;
 						resolve();
 						break;
 
@@ -154,7 +176,7 @@ class TranscriptionService {
 
 			this.worker.postMessage({
 				type: "init",
-				modelId: model.huggingFaceId,
+				modelId: huggingFaceId,
 			} satisfies WorkerMessage);
 		});
 	}
@@ -179,7 +201,7 @@ class TranscriptionService {
 		this.worker = null;
 		this.isInitialized = false;
 		this.isInitializing = false;
-		this.currentModelId = null;
+		this.currentHuggingFaceId = null;
 	}
 }
 

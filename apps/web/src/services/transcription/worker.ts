@@ -3,7 +3,11 @@ import {
 	type AutomaticSpeechRecognitionPipeline,
 	type AutomaticSpeechRecognitionOutput,
 } from "@huggingface/transformers";
-import type { TranscriptionSegment } from "@/transcription/types";
+import type {
+	TranscriptionSegment,
+	TranscriptionWord,
+} from "@/transcription/types";
+import { groupWordsIntoSegments, tidyWordTimings } from "@/transcription/words";
 import {
 	DEFAULT_CHUNK_LENGTH_SECONDS,
 	DEFAULT_STRIDE_SECONDS,
@@ -11,7 +15,12 @@ import {
 
 export type WorkerMessage =
 	| { type: "init"; modelId: string }
-	| { type: "transcribe"; audio: Float32Array; language: string }
+	| {
+			type: "transcribe";
+			audio: Float32Array;
+			language: string;
+			wordTimestamps: boolean;
+	  }
 	| { type: "cancel" };
 
 export type WorkerResponse =
@@ -23,6 +32,7 @@ export type WorkerResponse =
 			type: "transcribe-complete";
 			text: string;
 			segments: TranscriptionSegment[];
+			words?: TranscriptionWord[];
 	  }
 	| { type: "transcribe-error"; error: string }
 	| { type: "cancelled" };
@@ -43,6 +53,7 @@ self.onmessage = async (event: MessageEvent<WorkerMessage>) => {
 			await handleTranscribe({
 				audio: message.audio,
 				language: message.language,
+				wordTimestamps: message.wordTimestamps,
 			});
 			break;
 		case "cancel":
@@ -119,9 +130,11 @@ async function handleInit({ modelId }: { modelId: string }) {
 async function handleTranscribe({
 	audio,
 	language,
+	wordTimestamps,
 }: {
 	audio: Float32Array;
 	language: string;
+	wordTimestamps: boolean;
 }) {
 	if (!transcriber) {
 		self.postMessage({
@@ -138,7 +151,7 @@ async function handleTranscribe({
 			chunk_length_s: DEFAULT_CHUNK_LENGTH_SECONDS,
 			stride_length_s: DEFAULT_STRIDE_SECONDS,
 			language: language === "auto" ? undefined : language,
-			return_timestamps: true,
+			return_timestamps: wordTimestamps ? "word" : true,
 		});
 
 		if (cancelled) return;
@@ -146,6 +159,23 @@ async function handleTranscribe({
 		const result: AutomaticSpeechRecognitionOutput = Array.isArray(rawResult)
 			? rawResult[0]
 			: rawResult;
+
+		if (wordTimestamps) {
+			const words = tidyWordTimings({
+				words: (result.chunks ?? []).map((chunk) => ({
+					text: chunk.text,
+					start: chunk.timestamp?.[0] ?? Number.NaN,
+					end: chunk.timestamp?.[1] ?? Number.NaN,
+				})),
+			});
+			self.postMessage({
+				type: "transcribe-complete",
+				text: result.text,
+				segments: groupWordsIntoSegments({ words }),
+				words,
+			} satisfies WorkerResponse);
+			return;
+		}
 
 		const segments: TranscriptionSegment[] = [];
 

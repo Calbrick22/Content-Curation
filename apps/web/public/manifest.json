@@ -2,7 +2,7 @@
 	"name": "Daily Cut",
 	"description": "Turn today's clips and a voiceover into a short video.",
 	"display": "standalone",
-	"start_url": "/projects",
+	"start_url": "/today",
 	"icons": [
 		{
 			"src": "/icons/android-icon-36x36.png",
