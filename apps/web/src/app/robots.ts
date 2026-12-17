@@ -1,13 +1,8 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/site/brand";
 
+// Personal app: keep it out of search engines.
 export default function robots(): MetadataRoute.Robots {
 	return {
-		rules: {
-			userAgent: "*",
-			allow: "/",
-			disallow: ["/_next/", "/projects/", "/editor/"],
-		},
-		sitemap: `${SITE_URL}/sitemap.xml`,
+		rules: { userAgent: "*", disallow: "/" },
 	};
 }

@@ -1,5 +1,5 @@
 import type { ShortcutKey } from "@/actions/keybinding";
-import type { TActionWithOptionalArgs } from "./types";
+import type { TActionWithArgs, TActionWithOptionalArgs } from "./types";
 
 export type TActionCategory =
 	| "playback"
@@ -151,6 +151,34 @@ export const ACTIONS = {
 } as const satisfies Record<string, TActionBaseDefinition>;
 
 export type TAction = keyof typeof ACTIONS;
+
+// Actions that cannot run without arguments, so can't be bound to a shortcut.
+const ACTIONS_REQUIRING_ARGS = [
+	"remove-media-asset",
+	"remove-media-assets",
+] as const satisfies ReadonlyArray<
+	Exclude<TActionWithArgs, TActionWithOptionalArgs>
+>;
+
+// Compile-time check that the list above is complete.
+type MissingRequiredArgAction = Exclude<
+	Exclude<TActionWithArgs, TActionWithOptionalArgs>,
+	(typeof ACTIONS_REQUIRING_ARGS)[number]
+>;
+const _requiredArgsListIsComplete: [MissingRequiredArgAction] extends [never]
+	? true
+	: never = true;
+void _requiredArgsListIsComplete;
+
+const ACTIONS_REQUIRING_ARGS_SET: ReadonlySet<string> = new Set(
+	ACTIONS_REQUIRING_ARGS,
+);
+
+export function isActionWithOptionalArgs(
+	value: string,
+): value is TActionWithOptionalArgs {
+	return Object.hasOwn(ACTIONS, value) && !ACTIONS_REQUIRING_ARGS_SET.has(value);
+}
 
 const ACTION_DEFAULT_SHORTCUTS = [
 	["toggle-play", ["space", "k"]],

@@ -1,7 +1,6 @@
 import { webEnv } from "@/env/web";
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { checkRateLimit } from "@/auth/rate-limit";
 
 const searchParamsSchema = z.object({
 	q: z.string().max(500, "Query too long").optional(),
@@ -149,9 +148,15 @@ function transformFreesoundResult(
 
 export async function GET(request: NextRequest) {
 	try {
-		const { limited } = await checkRateLimit({ request });
-		if (limited) {
-			return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+		const freesoundApiKey = webEnv.FREESOUND_API_KEY;
+		if (!freesoundApiKey) {
+			return NextResponse.json(
+				{
+					error: "Sound search is not configured",
+					message: "Set FREESOUND_API_KEY to enable sound-effect search.",
+				},
+				{ status: 503 },
+			);
 		}
 
 		const { searchParams } = new URL(request.url);
@@ -202,7 +207,7 @@ export async function GET(request: NextRequest) {
 
 		const params = new URLSearchParams({
 			query: query || "",
-			token: webEnv.FREESOUND_API_KEY,
+			token: freesoundApiKey,
 			page: page.toString(),
 			page_size: pageSize.toString(),
 			sort: sortParam,

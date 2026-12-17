@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+// Daily Cut is a single-user app. The editor stores projects and media on the
+// device, so nothing here is required to run it. Optional keys switch on extra
+// features; leave them unset to run without them.
 const webEnvSchema = z.object({
 	// Node
 	NODE_ENV: z.enum(["development", "production", "test"]),
@@ -8,21 +11,10 @@ const webEnvSchema = z.object({
 
 	// Public
 	NEXT_PUBLIC_SITE_URL: z.url().default("http://localhost:3000"),
-	NEXT_PUBLIC_MARBLE_API_URL: z.url(),
 
-	// Server
-	DATABASE_URL: z.string().refine(
-		(url) =>
-			url.startsWith("postgres://") || url.startsWith("postgresql://"),
-		"DATABASE_URL must be a postgres:// or postgresql:// URL",
-	),
-
-	BETTER_AUTH_SECRET: z.string(),
-	UPSTASH_REDIS_REST_URL: z.url(),
-	UPSTASH_REDIS_REST_TOKEN: z.string(),
-	MARBLE_WORKSPACE_KEY: z.string(),
-	FREESOUND_CLIENT_ID: z.string(),
-	FREESOUND_API_KEY: z.string(),
+	// Server (optional)
+	// Freesound sound-effect search in the editor's Sounds panel.
+	FREESOUND_API_KEY: z.string().min(1).optional(),
 });
 
 export type WebEnv = z.infer<typeof webEnvSchema>;
